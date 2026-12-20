@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连衣裙款号管理 / Dress Style Manager</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f6f3ef;
+  --panel:#fffdfb;
+  --ink:#211d1a;
+  --sub:#8d837c;
+  --line:#e8e1da;
+  --accent:#8c3a4c;
+  --accent-soft:#f5e9ec;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(44,32,24,.08);
+  --shadow-lg:0 18px 50px rgba(44,32,24,.16);
+  --font-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Noto Serif SC","Songti SC","SimSun",serif;
+}
+html[lang="ar"]{
+  --font-sans:"Noto Sans Arabic","Noto Sans SC","PingFang SC",system-ui,sans-serif;
+  --font-serif:"Noto Naskh Arabic","Noto Serif SC","Songti SC",serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #fff 0%, rgba(255,255,255,0) 60%),
+    radial-gradient(900px 400px at 90% 0%, #fbf0f2 0%, rgba(251,240,242,0) 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--font-sans);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.serif{font-family:var(--font-serif);}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;}
+
+/* ============ 顶栏 ============ */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:saturate(180%) blur(14px);
+  background:rgba(250,247,244,.86);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  max-width:1360px;margin:0 auto;padding:18px 32px 14px;
+  display:flex;align-items:center;gap:26px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:250px;}
+.logo{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(145deg,#8c3a4c,#b05a6b);
+  display:grid;place-items:center;flex:none;
+  box-shadow:0 8px 18px rgba(140,58,76,.28);
+}
+.brand h1{margin:0;font-size:20px;letter-spacing:.06em;font-weight:600;font-family:var(--font-serif);line-height:1.3;}
+.brand p{margin:2px 0 0;font-size:11.5px;color:var(--sub);letter-spacing:.12em;}
+
+.stats{display:flex;gap:8px;flex-wrap:wrap;}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:7px 14px;font-size:12.5px;color:var(--sub);display:flex;align-items:baseline;gap:6px;
+  box-shadow:0 2px 6px rgba(44,32,24,.03);white-space:nowrap;
+}
+.stat b{font-size:17px;color:var(--ink);font-family:var(--font-serif);font-weight:600;}
+
+.tools{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.search{position:relative;}
+.search input{
+  width:200px;height:40px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);padding:0 16px 0 38px;font-size:13.5px;color:var(--ink);
+  outline:none;transition:.2s;font-family:var(--font-sans);
+}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.45;}
+
+.btn{
+  height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:13.5px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;transition:.18s;font-family:var(--font-sans);
+  box-shadow:0 2px 8px rgba(44,32,24,.04);white-space:nowrap;
+}
+.btn:hover{border-color:#d6cbc1;transform:translateY(-1px);box-shadow:0 6px 16px rgba(44,32,24,.08);}
+.btn.primary{background:linear-gradient(145deg,#8c3a4c,#a8485c);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(140,58,76,.26);}
+.btn.primary:hover{box-shadow:0 12px 26px rgba(140,58,76,.34);}
+.btn.ghost{background:transparent;box-shadow:none;}
+.btn.danger{color:#a33434;border-color:#ecd3d3;}
+.btn.danger:hover{background:#fdf2f2;border-color:#dfb9b9;}
+.btn.sm{height:34px;padding:0 13px;font-size:12.5px;}
+.btn.bulk{height:38px;border-radius:999px;font-size:13px;padding:0 15px;}
+.btn.bulk:hover{background:#fff;}
+.btn.bulk#btnAllOn:hover{color:var(--accent);border-color:#e3c9cf;}
+.btn.bulk#btnAllOff:hover{color:#7b6a5e;}
+
+/* ============ 工具行 ============ */
+.subbar{max-width:1360px;margin:0 auto;padding:14px 32px 4px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.segment,.langseg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;}
+.segment button,.langseg button{
+  border:0;background:transparent;padding:7px 16px;border-radius:999px;font-size:13px;
+  color:var(--sub);cursor:pointer;transition:.16s;font-family:var(--font-sans);
+}
+.segment button.on,.langseg button.on{background:var(--ink);color:#fff;}
+.segment button:hover:not(.on),.langseg button:hover:not(.on){color:var(--ink);}
+.langseg button{padding:6px 12px;font-size:12px;}
+select.sortsel{
+  height:38px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  padding:0 14px;font-size:13px;color:var(--ink);font-family:var(--font-sans);cursor:pointer;outline:none;
+}
+.spacer{flex:1;}
+.textbtn{border:0;background:transparent;color:var(--sub);font-size:12.5px;cursor:pointer;font-family:var(--font-sans);padding:6px 8px;border-radius:8px;}
+.textbtn:hover{color:var(--accent);background:#fff;}
+
+/* ============ 提示条 ============ */
+.notice{max-width:1360px;margin:10px auto 0;padding:0 32px;}
+.notice-inner{
+  display:flex;gap:12px;align-items:center;background:#fffaf2;border:1px solid #efe2cd;
+  border-radius:14px;padding:11px 16px;font-size:12.5px;color:#7a6338;line-height:1.7;
+}
+.notice-inner b{color:#5f4a24;font-weight:600;}
+.notice-inner .x{margin-left:auto;border:0;background:transparent;color:#a4906a;cursor:pointer;font-size:18px;line-height:1;padding:4px;}
+
+/* ============ 卡片网格 ============ */
+.board{max-width:1360px;margin:0 auto;padding:18px 32px 70px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:24px;}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s,border-color .22s;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;position:relative;
+  animation:rise .4s both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:#dcd2c8;}
+.card .thumb{position:relative;aspect-ratio:3/4;background:linear-gradient(160deg,#f2ece6,#e7ded5);overflow:hidden;}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s cubic-bezier(.2,.7,.3,1),filter .3s;}
+.card:hover .thumb img{transform:scale(1.045);}
+.card.off .thumb img{filter:grayscale(.8) brightness(.98);}
+.card .badge{
+  position:absolute;left:10px;top:10px;font-size:11px;letter-spacing:.06em;
+  padding:4px 9px;border-radius:999px;background:rgba(33,29,26,.82);color:#fff;backdrop-filter:blur(4px);
+}
+.card .badge.live{background:rgba(255,255,255,.94);color:#2b6b4b;border:1px solid #cfe5d8;}
+.card .pics{
+  position:absolute;right:10px;bottom:10px;font-size:11px;padding:4px 9px;border-radius:999px;
+  background:rgba(255,255,255,.9);color:#6b625b;
+}
+.card .nofoto{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#9a8f86;font-size:12px;line-height:1.9;padding:16px;}
+.card .nf-in{max-width:100%;}
+.card .thumb.isbroken img{display:none;}
+.card .thumb.isbroken .nofoto{display:grid;}
+.card .thumb.isbroken::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#f1eae4,#f1eae4 10px,#ece4dd 10px,#ece4dd 20px);opacity:.7;}
+
+.card .body{padding:14px 16px 15px;display:flex;flex-direction:column;gap:10px;}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card .code{font-family:var(--font-serif);font-size:15.5px;font-weight:600;letter-spacing:.04em;}
+.card .price{
+  font-family:var(--font-serif);font-size:17px;color:var(--accent);cursor:text;
+  display:inline-flex;align-items:baseline;gap:2px;border-bottom:1px dashed transparent;padding-bottom:1px;
+}
+.card .price:hover{border-bottom-color:rgba(140,58,76,.4);}
+.card .price .cur{font-size:11.5px;opacity:.85;}
+.card .price.unset{color:#b4a89f;font-size:12.5px;font-family:var(--font-sans);letter-spacing:.06em;}
+.card .price-input{
+  width:92px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;
+  font-family:var(--font-serif);color:var(--ink);background:#fff;outline:none;
+}
+.card .price-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.card .row2{display:flex;align-items:center;justify-content:space-between;}
+.card .state{font-size:12px;color:var(--sub);letter-spacing:.04em;}
+.card.off .state{color:#a99b91;}
+
+/* 开关 */
+.switch{
+  width:44px;height:24px;border-radius:999px;border:0;padding:0;cursor:pointer;position:relative;
+  background:#e3dbd4;transition:background .2s;flex:none;
+}
+.switch .knob{
+  position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;
+  transition:left .22s cubic-bezier(.2,.7,.3,1),box-shadow .2s;box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+.switch.on{background:linear-gradient(145deg,#8c3a4c,#a8485c);}
+.switch.on .knob{left:23px;}
+
+/* 空状态 */
+.empty{border:1px dashed #ddd2c7;border-radius:22px;background:rgba(255,253,251,.72);padding:62px 24px;text-align:center;}
+.empty .art{
+  width:96px;height:96px;margin:0 auto 18px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fbf2f3,#f1e3e6);
+  display:grid;place-items:center;font-size:30px;color:#c17383;
+}
+.empty h2{margin:0 0 8px;font-size:20px;font-family:var(--font-serif);letter-spacing:.06em;font-weight:600;}
+.empty p{margin:0 auto 20px;max-width:560px;color:var(--sub);font-size:13.5px;line-height:1.95;}
+
+/* ============ 弹窗 ============ */
+.mask{
+  position:fixed;inset:0;z-index:90;background:rgba(38,28,22,.44);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:28px;overflow:auto;
+}
+.mask.show{display:flex;animation:fade .22s ease;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--panel);border-radius:22px;box-shadow:0 30px 80px rgba(30,20,14,.3);
+  width:100%;max-width:1000px;max-height:92vh;overflow:auto;position:relative;
+  animation:pop .28s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.modal.narrow{max-width:540px;}
+.modal-head{
+  display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(255,253,251,.95);backdrop-filter:blur(10px);z-index:2;
+}
+.modal-head h3{margin:0;font-size:17px;font-family:var(--font-serif);letter-spacing:.05em;font-weight:600;}
+.modal-head .close{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--sub);font-size:16px;line-height:1;flex:none;}
+.modal-head .close:hover{color:var(--ink);border-color:#d8cdc3;}
+.modal-body{padding:22px;}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;padding:0 22px 22px;flex-wrap:wrap;}
+
+/* 详情 */
+.detail-grid{display:grid;grid-template-columns:1.1fr .9fr;}
+.detail-left{background:#f3efea;padding:20px;display:flex;flex-direction:column;gap:12px;}
+.big{position:relative;border-radius:14px;overflow:hidden;background:#eae3dc;aspect-ratio:3/4;display:grid;place-items:center;}
+.big img{width:100%;height:100%;object-fit:contain;display:block;}
+.big .ph{display:none;color:#a3948a;font-size:12.5px;text-align:center;padding:20px;line-height:1.9;}
+.big.nofoto img{display:none;}
+.big.nofoto .ph{display:block;}
+.big .nav{
+  position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;
+  border:0;background:rgba(255,255,255,.92);cursor:pointer;display:grid;place-items:center;color:#5a4d44;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:15px;
+}
+.big .nav.prev{left:10px;}
+.big .nav.next{right:10px;}
+.big .idx{position:absolute;right:10px;bottom:10px;background:rgba(33,29,26,.78);color:#fff;font-size:11.5px;padding:3px 9px;border-radius:999px;direction:ltr;}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;}
+.thumbs .ti{
+  position:relative;width:66px;height:86px;border-radius:9px;overflow:hidden;border:2px solid transparent;
+  background:#e7ded5;cursor:grab;flex:none;transition:border-color .16s,opacity .16s;
+}
+.thumbs .ti img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+.thumbs .ti.on{border-color:var(--accent);}
+.thumbs .ti:hover{border-color:#e0d2c8;}
+.thumbs .ti.dragging{opacity:.4;}
+.thumbs .ti.over{border-color:#8c3a4c;box-shadow:0 0 0 3px rgba(140,58,76,.16);}
+.thumbs .ti .num{
+  position:absolute;left:4px;bottom:4px;min-width:15px;height:15px;border-radius:8px;background:rgba(33,29,26,.72);
+  color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px;direction:ltr;letter-spacing:0;
+}
+.thumbs .ti .x{
+  position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:0;padding:0;
+  background:rgba(255,255,255,.94);color:#8c3a4c;font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.16);opacity:.62;transition:opacity .16s;
+}
+.thumbs .ti:hover .x,.thumbs .ti.on .x{opacity:1;}
+.thumbs .ti .x:hover{background:#8c3a4c;color:#fff;}
+html[dir="rtl"] .thumbs .ti .x{right:auto;left:3px;}
+.thumbs .ti:active{cursor:grabbing;}
+.dragtip{margin-top:8px;font-size:11.5px;color:var(--sub);line-height:1.6;}
+
+.detail-right{padding:26px;display:flex;flex-direction:column;gap:16px;}
+.detail-code{font-family:var(--font-serif);font-size:25px;font-weight:600;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate;align-self:flex-start;}
+html[dir="rtl"] .detail-code{align-self:flex-end;}
+.detail-meta{font-size:12.5px;color:var(--sub);line-height:1.8;}
+.field{display:flex;flex-direction:column;gap:8px;}
+.field label{font-size:12.5px;color:var(--sub);letter-spacing:.08em;}
+.price-box{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:#fff;}
+.price-box span{color:var(--accent);font-family:var(--font-serif);font-size:16px;}
+.price-box input{border:0;outline:none;font-size:22px;width:100%;font-family:var(--font-serif);color:var(--ink);background:transparent;direction:ltr;text-align:center;}
+.price-box input::-webkit-outer-spin-button,.price-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.listing-row{display:flex;align-items:center;justify-content:space-between;background:#faf7f4;border:1px solid var(--line);border-radius:12px;padding:13px 15px;gap:12px;}
+.listing-row .t{font-size:13.5px;}
+.listing-row .s{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.6;}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;}
+
+/* 说明弹窗 */
+.steps{display:flex;flex-direction:column;gap:14px;}
+.step{display:flex;gap:14px;align-items:flex-start;}
+.step .n{
+  width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:12.5px;flex:none;font-family:var(--font-serif);
+}
+.step .txt{font-size:13.5px;line-height:1.9;color:#4e453e;}
+.step .txt code{background:#f4eee8;border-radius:6px;padding:2px 6px;font-size:12.5px;color:#7a5a3d;direction:ltr;unicode-bidi:isolate;display:inline-block;}
+.hintbox{margin-top:18px;background:#fbf6f0;border:1px solid #efe3d3;border-radius:12px;padding:13px 15px;font-size:12.5px;color:#7a6338;line-height:1.85;}
+
+/* 表单 */
+.form-row{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.form-row label{font-size:12.5px;color:var(--sub);letter-spacing:.06em;}
+.form-row input[type=text],.form-row input[type=number]{
+  height:42px;border-radius:11px;border:1px solid var(--line);padding:0 14px;font-size:14px;
+  font-family:var(--font-sans);outline:none;background:#fff;transition:.18s;width:100%;
+}
+.form-row input[type=text]{direction:ltr;}
+html[dir="rtl"] .form-row input[type=text]{text-align:right;}
+.form-row input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+.form-row .tip{font-size:12px;color:#9b8f86;line-height:1.75;}
+.picked{font-size:12.5px;color:#2b6b4b;background:#eff7f1;border:1px solid #d5e8dc;border-radius:9px;padding:8px 12px;display:none;line-height:1.7;}
+.err{color:#a33434;font-size:12.5px;margin-top:-8px;margin-bottom:12px;display:none;}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:38px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:rgba(33,29,26,.92);color:#fff;font-size:13px;padding:11px 20px;border-radius:999px;
+  transition:.28s;z-index:120;box-shadow:0 12px 30px rgba(0,0,0,.24);max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.tiny{font-size:12px;color:var(--sub);line-height:1.7;}
+.board-tip{margin-top:30px;display:flex;gap:20px;flex-wrap:wrap;color:#a2978e;font-size:12px;line-height:1.8;}
+.board-tip span{display:inline-flex;align-items:center;gap:7px;}
+.board-tip em{font-style:normal;}
+.board-tip i{width:5px;height:5px;border-radius:50%;background:#d9cdc3;display:inline-block;flex:none;}
+
+/* ============ RTL 适配（阿拉伯语） ============ */
+html[dir="rtl"] .search input{padding:0 38px 0 16px;}
+html[dir="rtl"] .search svg{left:auto;right:14px;}
+html[dir="rtl"] .card .badge{left:auto;right:10px;}
+html[dir="rtl"] .card .pics{right:auto;left:10px;}
+html[dir="rtl"] .big .nav.prev{left:auto;right:10px;}
+html[dir="rtl"] .big .nav.next{right:auto;left:10px;}
+html[dir="rtl"] .big .idx{right:auto;left:10px;}
+html[dir="rtl"] .modal-head .close{margin-left:0;margin-right:auto;}
+html[dir="rtl"] .notice-inner .x{margin-left:0;margin-right:auto;}
+html[dir="rtl"] .form-row .tip{text-align:right;}
+html[dir="rtl"] .empty p{margin-left:auto;}
+html[lang="ar"] .brand h1,html[lang="ar"] .brand p,html[lang="ar"] .badge,html[lang="ar"] .stat b,
+html[lang="ar"] .card .code,html[lang="ar"] .detail-code,html[lang="ar"] .pics,html[lang="ar"] .state,
+html[lang="ar"] .modal-head h3,html[lang="ar"] .empty h2,html[lang="ar"] .step .n,html[lang="ar"] .price.unset{letter-spacing:0;}
+html[lang="ar"] .brand h1{font-size:19px;}
+html[lang="ar"] .detail-code{font-size:21px;}
+html[lang="ar"] .card .price{font-size:18px;}
+html[lang="ar"] .card .code,html[lang="ar"] .detail-code{unicode-bidi:isolate;direction:ltr;}
+
+@media (max-width:900px){
+  .topbar-inner{padding:14px 18px 10px;gap:12px;}
+  .tools{width:100%;margin-left:0;}
+  .search{flex:1;}
+  .search input{width:100%;}
+  .subbar,.board,.notice{padding-left:18px;padding-right:18px;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:14px;}
+  .detail-grid{grid-template-columns:1fr;}
+  .modal{max-height:94vh;}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.6 3.2 12 5l3.4-1.8"/><path d="M10.4 6.2h3.2"/>
+          <path d="M9.6 6.6h4.8l2.1 12.4a1 1 0 0 1-1 1.2H7.6a1 1 0 0 1-1-1.2L8.7 6.6z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 data-i18n="appTitle">连衣裙款号管理</h1>
+        <p data-i18n="appSub">LOOKBOOK · 图片 / 价格 / 上架</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span data-i18n="statStyles">款号</span><b id="stTotal">0</b></div>
+      <div class="stat"><span data-i18n="statLive">已上架</span><b id="stLive">0</b></div>
+      <div class="stat"><span data-i18n="statPics">图片</span><b id="stPics">0</b></div>
+    </div>
+
+    <div class="tools">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#211d1a" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="text" placeholder="搜索款号" data-i18n-ph="searchPh">
+      </div>
+      <button class="btn primary" id="btnScan" data-i18n="btnScan">载入款号文件夹</button>
+      <button class="btn" id="btnNew" data-i18n="btnNew">＋ 新增款号</button>
+    </div>
+  </div>
+</header>
+
+<div class="subbar">
+  <div class="segment" id="filterSeg">
+    <button data-f="all" class="on" data-i18n="filterAll">全部</button>
+    <button data-f="live" data-i18n="filterLive">已上架</button>
+    <button data-f="off" data-i18n="filterOff">未上架</button>
+  </div>
+  <select class="sortsel" id="sortSel">
+    <option value="code" data-i18n="sortCode">按款号排序</option>
+    <option value="priceDesc" data-i18n="sortPriceDesc">价格从高到低</option>
+    <option value="priceAsc" data-i18n="sortPriceAsc">价格从低到高</option>
+    <option value="liveFirst" data-i18n="sortLiveFirst">已上架优先</option>
+    <option value="picsDesc" data-i18n="sortPicsDesc">图片多到少</option>
+    <option value="picsAsc" data-i18n="sortPicsAsc">图片少到多</option>
+  </select>
+  <button class="btn sm bulk" id="btnAllOn" data-i18n="btnAllOn">全部上架</button>
+  <button class="btn sm bulk" id="btnAllOff" data-i18n="btnAllOff">全部下架</button>
+  <div class="spacer"></div>
+  <div class="langseg" id="langSeg">
+    <button data-lang="zh" class="on">中文</button>
+    <button data-lang="en">EN</button>
+    <button data-lang="ar">عربي</button>
+  </div>
+  <button class="textbtn" id="btnExport" data-i18n="btnExport">导出数据</button>
+  <button class="textbtn" id="btnImport" data-i18n="btnImport">导入数据</button>
+  <button class="textbtn" id="btnClear" data-i18n="btnClear">清空</button>
+</div>
+
+<div class="notice" id="demoNotice" style="display:none">
+  <div class="notice-inner">
+    <span data-i18n-html="demoNotice">当前展示的是示例数据（D1001 / D1002 / D1003，图片存放在 D:\eric\pic 下的同名文件夹）。载入你自己的款号文件夹后，示例会自动清除。</span>
+    <button class="x" id="btnHideNotice">×</button>
+  </div>
+</div>
+
+<main class="board">
+  <div class="grid" id="grid"></div>
+  <div id="emptyWrap" style="display:none"></div>
+  <div class="board-tip">
+    <span><i></i><em data-i18n="tip1">点卡片看全部图片</em></span>
+    <span><i></i><em data-i18n="tip2">点价格直接改价</em></span>
+    <span><i></i><em data-i18n="tip3">开关控制上架 / 下架</em></span>
+    <span><i></i><em data-i18n="tip4">图片按「款号」文件夹读取，不会被移动</em></span>
+  </div>
+</main>
+
+<!-- 隐藏的输入 -->
+<input type="file" id="dirInput" webkitdirectory directory multiple style="display:none">
+<input type="file" id="addImgsInput" accept="image/*" multiple style="display:none">
+<input type="file" id="jsonInput" accept=".json,application/json" style="display:none">
+
+<!-- ===== 弹窗：详情 ===== -->
+<div class="mask" id="detailMask">
+  <div class="modal" id="detailModal"></div>
+</div>
+
+<!-- ===== 弹窗：载入说明 ===== -->
+<div class="mask" id="scanMask">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h3 data-i18n="scanTitle">载入款号文件夹</h3>
+      <button class="close" data-close="scanMask">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div class="txt" data-i18n-html="scanStep1">在 <span class="ltr">D:\eric\pic</span> 下新建文件夹，<b>文件夹名就是款号</b>，例如 <span class="ltr">D1001</span>。</div></div>
+        <div class="step"><div class="n">2</div><div class="txt" data-i18n-html="scanStep2">把该款号的<b>多张图片</b>放进这个文件夹（jpg / png / webp 均可）。</div></div>
+        <div class="step"><div class="n">3</div><div class="txt" data-i18n-html="scanStep3">点击下方按钮，选择 <span class="ltr">D:\eric\pic</span> 整个目录；也可以只选某一个款号文件夹。</div></div>
+        <div class="step"><div class="n">4</div><div class="txt" data-i18n-html="scanStep4">页面会按文件夹名生成款号、读取全部图片，之后就能改价格、切换上架。</div></div>
+      </div>
+      <div class="hintbox" data-i18n-html="scanHint">页面只读取图片路径，不会复制、移动或删除你的文件。已存在的款号会保留之前设置的价格与上架状态，只补充新图片。</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="scanMask" data-i18n="btnCancel">取消</button>
+      <button class="btn primary" id="btnPickDir" data-i18n="btnPickDir">选择文件夹</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：新增款号 ===== -->
+<div class="mask" id="newMask">
+  <div class="modal narrow">
+    <div class="modal-head">
+      <h3 data-i18n="newTitle">新增款号</h3>
+      <button class="close" data-close="newMask">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label data-i18n="newCodeLabel">款号（与图片文件夹同名）</label>
+        <input type="text" id="newCode" placeholder="例如 D1004" data-i18n-ph="newCodePh">
+        <div class="tip" data-i18n-html="newCodeTip">请先把图片放进 <span class="ltr">D:\eric\pic\款号</span> 文件夹，再点下方选择图片。</div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="newPriceLabel">售价（元）</label>
+        <input type="number" id="newPrice" min="0" step="1" placeholder="例如 399" data-i18n-ph="newPricePh">
+      </div>
+      <div class="form-row">
+        <label data-i18n="newListLabel">上架状态</label>
+        <div class="listing-row">
+          <div>
+            <div class="t" data-i18n="newListOn">立即上架</div>
+            <div class="s" data-i18n="newListOff">关闭则保存为「未上架」</div>
+          </div>
+          <button class="switch on" id="newSwitch" role="switch" aria-checked="true"><span class="knob"></span></button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label data-i18n="newImgsLabel">图片（可多选）</label>
+        <button class="btn sm" id="btnNewPick" data-i18n="btnPickImgs">选择图片</button>
+        <div class="picked" id="newPicked"></div>
+      </div>
+      <div class="err" id="newErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="newMask" data-i18n="btnCancel">取消</button>
+      <button class="btn primary" id="btnNewSave" data-i18n="btnSave">保存款号</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗：确认 ===== -->
+<div class="mask" id="confirmMask">
+  <div class="modal narrow" style="max-width:420px">
+    <div class="modal-head">
+      <h3 id="cfTitle">确认操作</h3>
+      <button class="close" data-close="confirmMask">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="cfText" style="margin:0;font-size:13.5px;line-height:1.9;color:#4e453e"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="confirmMask" data-i18n="btnCancel">取消</button>
+      <button class="btn primary" id="cfOk" data-i18n="btnOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== 多语言文案 ========== */
+var I18N = {};
+
+I18N.zh = {
+  appTitle:'连衣裙款号管理',
+  appSub:'LOOKBOOK · 图片 / 价格 / 上架',
+  statStyles:'款号', statLive:'已上架', statPics:'图片',
+  searchPh:'搜索款号',
+  btnScan:'载入款号文件夹', btnNew:'＋ 新增款号',
+  filterAll:'全部', filterLive:'已上架', filterOff:'未上架',
+  sortCode:'按款号排序', sortPriceDesc:'价格从高到低', sortPriceAsc:'价格从低到高', sortLiveFirst:'已上架优先',
+  sortPicsDesc:'图片多到少', sortPicsAsc:'图片少到多',
+  btnExport:'导出数据', btnImport:'导入数据', btnClear:'清空',
+  btnAllOn:'全部上架', btnAllOff:'全部下架',
+  demoNotice:'当前展示的是示例数据（D1001 / D1002 / D1003，图片存放在 <span class="ltr">D:\\eric\\pic</span> 下的同名文件夹）。载入你自己的款号文件夹后，示例会自动清除。',
+  badgeLive:'上架中', badgeOff:'已下架', picsN:'{n} 张', picsN1:'{n} 张',
+  stateLive:'在售中', stateOff:'未上架', unpriced:'未定价',
+  nofotoTitle:'图片未找到', nofotoTip:'请放在 {code} 文件夹',
+  emptyTitle:'还没有款号',
+  emptyText:'在 <span class="ltr">D:\\eric\\pic</span> 下新建以款号命名的文件夹，把该款号的多张图片放进去，然后点击「载入款号文件夹」。',
+  noMatchTitle:'没有匹配的款号', noMatchText:'换个关键词或筛选条件试试。', btnReset:'清除筛选',
+  btnScanEmpty:'载入款号文件夹',
+  tip1:'点卡片看全部图片', tip2:'点价格直接改价', tip3:'开关控制上架 / 下架', tip4:'图片按「款号」文件夹读取，不会被移动',
+  detailTitle:'款号详情', detailMeta:'{n} 张图片 · 文件夹 {code}', detailMeta1:'{n} 张图片 · 文件夹 {code}', detailHint:'点击缩略图或按 ← → 切换主图',
+  priceLabel:'售价（元）', listingLabel:'上架状态',
+  listedOn:'已上架，展示在列表中', listedOff:'未上架，仅自己可见',
+  btnAddImg:'＋ 添加图片', btnDelete:'删除款号',
+  btnDelImg:'移除这张图片',
+  dragTip:'拖动缩略图可调整顺序，第一张作为封面主图；点图片右上角 × 可移除该图。',
+  bigNofoto:'图片未找到，请把图片放在 <span class="ltr">{path}</span> 里',
+  scanTitle:'载入款号文件夹',
+  scanStep1:'在 <span class="ltr">D:\\eric\\pic</span> 下新建文件夹，<b>文件夹名就是款号</b>，例如 <span class="ltr">D1001</span>。',
+  scanStep2:'把该款号的<b>多张图片</b>放进这个文件夹（jpg / png / webp 均可）。',
+  scanStep3:'点击下方按钮，选择 <span class="ltr">D:\\eric\\pic</span> 整个目录；也可以只选某一个款号文件夹。',
+  scanStep4:'页面会按文件夹名生成款号、读取全部图片，之后就能改价格、切换上架。',
+  scanHint:'页面只读取图片路径，不会复制、移动或删除你的文件。已存在的款号会保留之前设置的价格与上架状态，只补充新图片。',
+  btnCancel:'取消', btnPickDir:'选择文件夹', btnOk:'确定',
+  newTitle:'新增款号', newCodeLabel:'款号（与图片文件夹同名）', newCodePh:'例如 D1004',
+  newCodeTip:'请先把图片放进 <span class="ltr">D:\\eric\\pic\\款号</span> 文件夹，再点下方选择图片。',
+  newPriceLabel:'售价（元）', newPricePh:'例如 399',
+  newListLabel:'上架状态', newListOn:'立即上架', newListOff:'关闭则保存为「未上架」',
+  newImgsLabel:'图片（可多选）', btnPickImgs:'选择图片', btnSave:'保存款号',
+  errNeedCode:'请先填写款号，再选择图片', errNeedCodeOnly:'请填写款号',
+  errExists:'款号 {code} 已存在，可直接在卡片上改价，或点「载入款号文件夹」补图',
+  pickedN:'已选 {n} 张：{names}',
+  toastScanned:'已载入 {n} 个款号 · {m} 张图片',
+  toastNoFolder:'没有识别到款号文件夹，请把图片放在以款号命名的文件夹里',
+  toastPriceSaved:'{code} 价格已保存',
+  toastListed:'{code} 已上架', toastUnlisted:'{code} 已下架',
+  toastAllOn:'已全部上架 {n} 个款号', toastAllOff:'已全部下架 {n} 个款号',
+  toastAdded:'已添加 {n} 张图片', toastDeleted:'已删除 {code}', toastCreated:'已新增款号 {code}',
+  toastExported:'已导出 {n} 个款号的数据', toastImported:'已导入 {n} 个款号',
+  toastImportFail:'导入失败：不是有效的款号数据文件',
+  toastCleared:'已清空', toastNothing:'暂无款号可清空',
+  toastStorage:'浏览器本地存储不可用：本次改动不会被记住，可用「导出数据」保存',
+  cfDelTitle:'删除款号',
+  cfDelText:'确定删除「{code}」吗？只删除页面里的款号记录，不会改动磁盘上的图片文件。',
+  cfClearTitle:'清空所有款号',
+  cfClearText:'将删除页面上的全部款号记录（含价格与上架状态）。磁盘上的图片文件不会被动到。',
+  cfImgTitle:'移除图片',
+  cfImgText:'从款号 {code} 中移除这张图片？只删除页面里的记录，磁盘上的图片文件不会被动到。',
+  toastImgDeleted:'已移除 1 张图片',
+  toastCoverChanged:'封面已更新为第 1 张',
+  toastImgMoved:'图片顺序已调整'
+};
+
+I18N.en = {
+  appTitle:'Dress Style Manager',
+  appSub:'LOOKBOOK · IMAGES / PRICE / LISTING',
+  statStyles:'Styles', statLive:'Listed', statPics:'Photos',
+  searchPh:'Search style no.',
+  btnScan:'Load style folders', btnNew:'+ New style',
+  filterAll:'All', filterLive:'Listed', filterOff:'Unlisted',
+  sortCode:'By style no.', sortPriceDesc:'Price: high to low', sortPriceAsc:'Price: low to high', sortLiveFirst:'Listed first',
+  sortPicsDesc:'Most photos first', sortPicsAsc:'Fewest photos first',
+  btnExport:'Export', btnImport:'Import', btnClear:'Clear',
+  btnAllOn:'List all', btnAllOff:'Unlist all',
+  demoNotice:'Showing demo data (D1001 / D1002 / D1003, photos live in same-named folders under <span class="ltr">D:\\eric\\pic</span>). Loading your own style folders removes the demo automatically.',
+  badgeLive:'Listed', badgeOff:'Unlisted', picsN:'{n} photos', picsN1:'{n} photo',
+  stateLive:'On sale', stateOff:'Not listed', unpriced:'No price',
+  nofotoTitle:'Image not found', nofotoTip:'Place it in folder {code}',
+  emptyTitle:'No styles yet',
+  emptyText:'Create a folder named after the style number under <span class="ltr">D:\\eric\\pic</span>, put the photos inside, then click “Load style folders”.',
+  noMatchTitle:'No matching styles', noMatchText:'Try another keyword or filter.', btnReset:'Reset filters',
+  btnScanEmpty:'Load style folders',
+  tip1:'Tap a card to see all photos', tip2:'Tap the price to edit', tip3:'Switch controls listing', tip4:'Photos are read from the style folder and never moved',
+  detailTitle:'Style details', detailMeta:'{n} photos · folder {code}', detailMeta1:'{n} photo · folder {code}', detailHint:'Tap a thumbnail or use ← → to switch',
+  priceLabel:'Price (CNY)', listingLabel:'Listing status',
+  listedOn:'Listed, shown in the list', listedOff:'Unlisted, only visible here',
+  btnAddImg:'+ Add photos', btnDelete:'Delete style',
+  btnDelImg:'Remove this photo',
+  dragTip:'Drag thumbnails to reorder — the first one is the cover. Click × on a photo to remove it.',
+  bigNofoto:'Image not found. Put it in <span class="ltr">{path}</span>',
+  scanTitle:'Load style folders',
+  scanStep1:'Create a folder under <span class="ltr">D:\\eric\\pic</span>. The <b>folder name is the style number</b>, e.g. <span class="ltr">D1001</span>.',
+  scanStep2:'Put the <b>photos</b> of that style into the folder (jpg / png / webp).',
+  scanStep3:'Click the button below and choose the whole <span class="ltr">D:\\eric\\pic</span> folder, or a single style folder.',
+  scanStep4:'The page creates one style per folder, reads all photos, then you can edit price and listing.',
+  scanHint:'The page only reads image paths. It never copies, moves or deletes your files. Existing styles keep their price and listing state and only gain new photos.',
+  btnCancel:'Cancel', btnPickDir:'Choose folder', btnOk:'OK',
+  newTitle:'New style', newCodeLabel:'Style no. (same as photo folder)', newCodePh:'e.g. D1004',
+  newCodeTip:'Put photos into <span class="ltr">D:\\eric\\pic\\style</span> first, then choose images below.',
+  newPriceLabel:'Price (CNY)', newPricePh:'e.g. 399',
+  newListLabel:'Listing status', newListOn:'List now', newListOff:'Off saves as unlisted',
+  newImgsLabel:'Photos (multiple allowed)', btnPickImgs:'Choose photos', btnSave:'Save style',
+  errNeedCode:'Enter the style number before choosing photos', errNeedCodeOnly:'Please enter a style number',
+  errExists:'Style {code} already exists. Edit its price on the card, or load folders to add photos.',
+  pickedN:'{n} selected: {names}',
+  toastScanned:'Loaded {n} styles · {m} photos',
+  toastNoFolder:'No style folder found. Put photos inside a folder named after the style number.',
+  toastPriceSaved:'Price saved for {code}',
+  toastListed:'{code} listed', toastUnlisted:'{code} unlisted',
+  toastAllOn:'All {n} styles are now listed', toastAllOff:'All {n} styles are now unlisted',
+  toastAdded:'Added {n} photos', toastDeleted:'Deleted {code}', toastCreated:'Style {code} created',
+  toastExported:'Exported data of {n} styles', toastImported:'Imported {n} styles',
+  toastImportFail:'Import failed: not a valid style data file',
+  toastCleared:'All styles cleared', toastNothing:'Nothing to clear',
+  toastStorage:'Local storage unavailable: changes will not be saved. Use Export to keep them.',
+  cfDelTitle:'Delete style',
+  cfDelText:'Delete “{code}”? Only the record on this page is removed; your photo files stay untouched.',
+  cfClearTitle:'Clear all styles',
+  cfClearText:'All style records (price and listing state) will be removed. Photo files on disk are untouched.',
+  cfImgTitle:'Remove photo',
+  cfImgText:'Remove this photo from style {code}? Only the page record is cleared; the file on disk stays untouched.',
+  toastImgDeleted:'Photo removed',
+  toastCoverChanged:'Cover updated to the first photo',
+  toastImgMoved:'Photo order updated'
+};
+
+I18N.ar = {
+  appTitle:'إدارة موديلات الفساتين',
+  appSub:'لوك بوك · الصور / السعر / العرض',
+  statStyles:'الموديلات', statLive:'معروضة', statPics:'الصور',
+  searchPh:'ابحث عن رقم الموديل',
+  btnScan:'تحميل مجلدات الموديلات', btnNew:'＋ موديل جديد',
+  filterAll:'الكل', filterLive:'معروضة', filterOff:'غير معروضة',
+  sortCode:'حسب رقم الموديل', sortPriceDesc:'السعر من الأعلى', sortPriceAsc:'السعر من الأدنى', sortLiveFirst:'المعروضة أولاً',
+  sortPicsDesc:'الأكثر صوراً أولاً', sortPicsAsc:'الأقل صوراً أولاً',
+  btnExport:'تصدير البيانات', btnImport:'استيراد البيانات', btnClear:'مسح الكل',
+  btnAllOn:'إدراج الكل', btnAllOff:'إلغاء إدراج الكل',
+  demoNotice:'هذه بيانات تجريبية (D1001 / D1002 / D1003) وصورها في مجلدات بالأسماء نفسها داخل <span class="ltr">D:\\eric\\pic</span>. عند تحميل مجلداتك تُحذف البيانات التجريبية تلقائيًا.',
+  badgeLive:'معروض', badgeOff:'غير معروض', picsN:'{n} صورة', picsN1:'صورة واحدة',
+  stateLive:'معروض للبيع', stateOff:'غير معروض', unpriced:'بدون سعر',
+  nofotoTitle:'الصورة غير موجودة', nofotoTip:'ضعها في مجلد <span class="ltr">{code}</span>',
+  emptyTitle:'لا توجد موديلات بعد',
+  emptyText:'أنشئ مجلدًا باسم رقم الموديل داخل <span class="ltr">D:\\eric\\pic</span> وضع فيه صور الموديل، ثم انقر «تحميل مجلدات الموديلات».',
+  noMatchTitle:'لا توجد موديلات مطابقة', noMatchText:'جرّب كلمة أخرى أو غيّر التصفية.', btnReset:'إعادة ضبط التصفية',
+  btnScanEmpty:'تحميل مجلدات الموديلات',
+  tip1:'انقر البطاقة لعرض كل الصور', tip2:'انقر السعر للتعديل مباشرة', tip3:'المفتاح يتحكم بالعرض والإخفاء', tip4:'تُقرأ الصور من مجلد الموديل ولا تُنقل أو تُحذف',
+  detailTitle:'تفاصيل الموديل', detailMeta:'{n} صورة · المجلد {code}', detailMeta1:'صورة واحدة · المجلد {code}', detailHint:'انقر صورة مصغّرة أو استخدم ← → للتبديل',
+  priceLabel:'السعر (يوان)', listingLabel:'حالة العرض',
+  listedOn:'معروض ويظهر في القائمة', listedOff:'غير معروض، مرئي لك فقط',
+  btnAddImg:'＋ إضافة صور', btnDelete:'حذف الموديل',
+  btnDelImg:'إزالة هذه الصورة',
+  dragTip:'اسحب الصور المصغّرة لإعادة الترتيب، والصورة الأولى هي الغلاف؛ انقر × لإزالة صورة.',
+  bigNofoto:'الصورة غير موجودة. ضعها في <span class="ltr">{path}</span>',
+  scanTitle:'تحميل مجلدات الموديلات',
+  scanStep1:'أنشئ مجلدًا داخل <span class="ltr">D:\\eric\\pic</span> و<b>اسم المجلد هو رقم الموديل</b>، مثل <span class="ltr">D1001</span>.',
+  scanStep2:'ضع <b>صور الموديل المتعددة</b> داخل هذا المجلد (jpg / png / webp).',
+  scanStep3:'انقر الزر أدناه واختر مجلد <span class="ltr">D:\\eric\\pic</span> كاملًا، أو اختر مجلد موديل واحد فقط.',
+  scanStep4:'تُنشئ الصفحة موديلًا لكل مجلد وتقرأ كل الصور، ثم يمكنك تعديل السعر وحالة العرض.',
+  scanHint:'تقرأ الصفحة مسارات الصور فقط، ولا تنسخ ملفاتك أو تنقلها أو تحذفها. الموديلات الموجودة تحتفظ بالسعر وحالة العرض السابقين، وتُضاف الصور الجديدة فقط.',
+  btnCancel:'إلغاء', btnPickDir:'اختيار مجلد', btnOk:'تأكيد',
+  newTitle:'موديل جديد', newCodeLabel:'رقم الموديل (مطابق لمجلد الصور)', newCodePh:'مثال D1004',
+  newCodeTip:'ضع الصور أولًا في مجلد <span class="ltr">D:\\eric\\pic\\رقم الموديل</span> ثم اختر الصور أدناه.',
+  newPriceLabel:'السعر (يوان)', newPricePh:'مثال 399',
+  newListLabel:'حالة العرض', newListOn:'عرض فوري', newListOff:'عند الإغلاق يُحفظ كغير معروض',
+  newImgsLabel:'الصور (يمكن اختيار عدة)', btnPickImgs:'اختيار الصور', btnSave:'حفظ الموديل',
+  errNeedCode:'أدخل رقم الموديل أولًا ثم اختر الصور', errNeedCodeOnly:'أدخل رقم الموديل',
+  errExists:'رقم الموديل {code} موجود بالفعل. عدّل السعر من البطاقة أو حمّل المجلدات لإضافة صور.',
+  pickedN:'{n} محددة: {names}',
+  toastScanned:'تم تحميل {n} موديل · {m} صورة',
+  toastNoFolder:'لم يتم العثور على مجلد موديل. ضع الصور في مجلد باسم رقم الموديل.',
+  toastPriceSaved:'تم حفظ سعر {code}',
+  toastListed:'{code} معروض', toastUnlisted:'{code} غير معروض',
+  toastAllOn:'تم إدراج {n} موديلات كلها', toastAllOff:'تم إلغاء إدراج {n} موديلات كلها',
+  toastAdded:'تمت إضافة {n} صورة', toastDeleted:'تم حذف {code}', toastCreated:'تمت إضافة الموديل {code}',
+  toastExported:'تم تصدير بيانات {n} موديل', toastImported:'تم استيراد {n} موديل',
+  toastImportFail:'فشل الاستيراد: ملف بيانات غير صالح',
+  toastCleared:'تم مسح كل الموديلات', toastNothing:'لا توجد موديلات لمسحها',
+  toastStorage:'التخزين المحلي غير متاح: لن تُحفظ التعديلات، استخدم «تصدير البيانات».',
+  cfDelTitle:'حذف الموديل',
+  cfDelText:'هل تريد حذف «{code}»؟ سيُحذف السجل من الصفحة فقط، ولن تتأثر ملفات الصور على القرص.',
+  cfClearTitle:'مسح كل الموديلات',
+  cfClearText:'سيُحذف كل سجل موديل (السعر وحالة العرض). ملفات الصور على القرص لا تتأثر.',
+  cfImgTitle:'إزالة صورة',
+  cfImgText:'إزالة هذه الصورة من الموديل {code}؟ سيُحذف السجل من الصفحة فقط، والملف الأصلي يبقى كما هو.',
+  toastImgDeleted:'تمت إزالة صورة',
+  toastCoverChanged:'تم تحديث الغلاف إلى الصورة الأولى',
+  toastImgMoved:'تم تعديل ترتيب الصور'
+};
+
+/* ========== 常量与示例数据 ========== */
+var KEY = 'dress_lookbook_v1';
+var LANG_KEY = 'dress_lang_v1';
+var DEMO = [];
+
+var state = {lang:'zh', products:[], q:'', filter:'all', sort:'code', storageOK:true};
+
+/* ========== 基础工具 ========== */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function t(key, params){
+  var dict = I18N[state.lang] || I18N.zh;
+  var s = dict[key];
+  if(s === undefined || s === null) s = I18N.zh[key];
+  if(s === undefined || s === null) return key;
+  if(params){
+    Object.keys(params).forEach(function(k){
+      s = s.split('{' + k + '}').join(params[k]);
+    });
+  }
+  return s;
+}
+function uniq(arr){
+  var out = [];
+  arr.forEach(function(x){ if(out.indexOf(x) < 0) out.push(x); });
+  return out;
+}
+function isImage(name){ return /\.(jpg|jpeg|png|webp|gif|bmp|avif|heic)$/i.test(name || ''); }
+function srcOf(path){
+  return String(path).split('/').map(function(seg){
+    return encodeURIComponent(seg);
+  }).join('/');
+}
+function findProduct(code){ return state.products.filter(function(p){ return p.code === code; })[0] || null; }
+function money(v){
+  v = Number(v) || 0;
+  var s = (Math.round(v * 100) / 100).toString();
+  if(s.indexOf('.') < 0) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return s;
+}
+function priceHTML(v){
+  var n = Number(v) || 0;
+  if(n <= 0) return esc(t('unpriced'));
+  return '<span class="cur">¥</span>' + money(n);
+}
+
+var toastTimer = null;
+function showToast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+/* ========== 存储 ========== */
+function probeStorage(){
+  try{ localStorage.setItem('__probe__','1'); localStorage.removeItem('__probe__'); return true; }
+  catch(e){ return false; }
+}
+function save(){
+  if(!state.storageOK) return;
+  try{ localStorage.setItem(KEY, JSON.stringify({v:2, products:state.products})); }
+  catch(e){ state.storageOK = false; }
+}
+function saveLang(){
+  try{ localStorage.setItem(LANG_KEY, state.lang); }catch(e){}
+}
+
+/* ========== 语言 ========== */
+function applyI18n(){
+  var root = document.documentElement;
+  root.lang = state.lang === 'zh' ? 'zh-CN' : state.lang;
+  root.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('appTitle') + ' · LOOKBOOK';
+
+  var nodes = document.querySelectorAll('[data-i18n]');
+  Array.prototype.forEach.call(nodes, function(el){
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  nodes = document.querySelectorAll('[data-i18n-html]');
+  Array.prototype.forEach.call(nodes, function(el){
+    el.innerHTML = t(el.getAttribute('data-i18n-html'));
+  });
+  nodes = document.querySelectorAll('[data-i18n-ph]');
+  Array.prototype.forEach.call(nodes, function(el){
+    el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+  });
+
+  Array.prototype.forEach.call($('langSeg').children, function(b){
+    b.classList.toggle('on', b.getAttribute('data-lang') === state.lang);
+  });
+
+  render();
+  if(detailCode && $('detailMask').classList.contains('show')) renderDetail();
+  if($('addImgsInput') && pendingMode === 'new') refreshPicked();
+}
+
+function setLang(lang){
+  if(!I18N[lang]) return;
+  state.lang = lang;
+  saveLang();
+  applyI18n();
+}
+
+/* ========== 渲染 ========== */
+function cardHTML(p){
+  var imgs = p.images || [];
+  var cover = imgs.length ? srcOf(imgs[0]) : '';
+  var thumb = cover ? '<img src="' + cover + '" alt="' + esc(p.code) + '" onerror="window.__imgErr(this)">' : '';
+  var badge = '<span class="badge ' + (p.listed ? 'live' : '') + '">' + esc(t(p.listed ? 'badgeLive' : 'badgeOff')) + '</span>';
+
+  return '' +
+  '<article class="card ' + (p.listed ? '' : 'off') + '" data-code="' + esc(p.code) + '">' +
+    '<div class="thumb ' + (cover ? '' : 'isbroken') + '">' +
+      thumb +
+      '<div class="nofoto"><div class="nf-in">' + esc(t('nofotoTitle')) + '<br>' + t('nofotoTip', {code:'<span class="ltr">' + esc(p.code) + '</span>'}) + '</div></div>' +
+      badge +
+      '<span class="pics">' + esc(t(imgs.length === 1 ? 'picsN1' : 'picsN', {n: imgs.length})) + '</span>' +
+    '</div>' +
+    '<div class="body">' +
+      '<div class="row">' +
+        '<span class="code">' + esc(p.code) + '</span>' +
+        '<span class="price ' + (Number(p.price) > 0 ? '' : 'unset') + '" data-role="price">' + priceHTML(p.price) + '</span>' +
+      '</div>' +
+      '<div class="row2">' +
+        '<span class="state">' + esc(t(p.listed ? 'stateLive' : 'stateOff')) + '</span>' +
+        '<button class="switch ' + (p.listed ? 'on' : '') + '" data-role="switch" role="switch" aria-checked="' + p.listed + '"><span class="knob"></span></button>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function sortList(list){
+  var copy = list.slice();
+  if(state.sort === 'priceDesc') copy.sort(function(a,b){ return (Number(b.price)||0) - (Number(a.price)||0); });
+  else if(state.sort === 'priceAsc') copy.sort(function(a,b){ return (Number(a.price)||0) - (Number(b.price)||0); });
+  else if(state.sort === 'liveFirst') copy.sort(function(a,b){ return (b.listed?1:0) - (a.listed?1:0) || a.code.localeCompare(b.code,'zh'); });
+  else if(state.sort === 'picsDesc') copy.sort(function(a,b){ return (b.images||[]).length - (a.images||[]).length || a.code.localeCompare(b.code,'zh',{numeric:true}); });
+  else if(state.sort === 'picsAsc') copy.sort(function(a,b){ return (a.images||[]).length - (b.images||[]).length || a.code.localeCompare(b.code,'zh',{numeric:true}); });
+  else copy.sort(function(a,b){ return a.code.localeCompare(b.code,'zh',{numeric:true}); });
+  return copy;
+}
+
+function render(){
+  var q = state.q.trim().toLowerCase();
+  var list = state.products.filter(function(p){
+    if(q && p.code.toLowerCase().indexOf(q) < 0) return false;
+    if(state.filter === 'live' && !p.listed) return false;
+    if(state.filter === 'off' && p.listed) return false;
+    return true;
+  });
+  list = sortList(list);
+
+  $('stTotal').textContent = state.products.length;
+  $('stLive').textContent = state.products.filter(function(p){ return p.listed; }).length;
+  $('stPics').textContent = state.products.reduce(function(a,p){ return a + ((p.images && p.images.length) || 0); }, 0);
+
+  $('grid').innerHTML = list.map(cardHTML).join('');
+
+  var emptyWrap = $('emptyWrap');
+  if(!list.length){
+    emptyWrap.style.display = 'block';
+    if(state.products.length === 0){
+      emptyWrap.innerHTML = '<div class="empty"><div class="art">👗</div><h2>' + esc(t('emptyTitle')) + '</h2>' +
+        '<p>' + t('emptyText') + '</p>' +
+        '<button class="btn primary" id="btnScanEmpty">' + esc(t('btnScanEmpty')) + '</button></div>';
+    }else{
+      emptyWrap.innerHTML = '<div class="empty"><div class="art">🔍</div><h2>' + esc(t('noMatchTitle')) + '</h2>' +
+        '<p>' + esc(t('noMatchText')) + '</p>' +
+        '<button class="btn" id="btnResetFilter">' + esc(t('btnReset')) + '</button></div>';
+    }
+  }else{
+    emptyWrap.style.display = 'none';
+    emptyWrap.innerHTML = '';
+  }
+
+  $('demoNotice').style.display =
+    (state.products.length > 0 && !noticeHidden && state.products.some(function(p){ return p.demo; })) ? 'block' : 'none';
+}
+
+/* 图片加载失败 */
+window.__imgErr = function(img){
+  var thumb = img.closest('.thumb');
+  if(thumb) thumb.classList.add('isbroken');
+  img.style.display = 'none';
+};
+
+/* ========== 卡片交互 ========== */
+var gridBound = false;
+function syncFilterSeg(){
+  Array.prototype.forEach.call($('filterSeg').children, function(b){
+    b.classList.toggle('on', b.getAttribute('data-f') === state.filter);
+  });
+}
+
+function bindGrid(){
+  if(gridBound) return; gridBound = true;
+  $('grid').addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if(!card) return;
+    var code = card.getAttribute('data-code');
+    if(e.target.closest('[data-role="switch"]')){ e.stopPropagation(); toggleListed(code); return; }
+    if(e.target.closest('[data-role="price"]')){ e.stopPropagation(); editPrice(e.target.closest('[data-role="price"]'), code); return; }
+    openDetail(code);
+  });
+  $('emptyWrap').addEventListener('click', function(e){
+    if(!e.target) return;
+    if(e.target.id === 'btnScanEmpty') $('scanMask').classList.add('show');
+    if(e.target.id === 'btnResetFilter'){
+      state.q = ''; state.filter = 'all'; $('q').value = ''; syncFilterSeg(); render();
+    }
+  });
+}
+
+function toggleListed(code){
+  var p = findProduct(code); if(!p) return;
+  p.listed = !p.listed;
+  save(); render();
+  if(detailCode === code && $('detailMask').classList.contains('show')) renderDetail();
+  showToast(t(p.listed ? 'toastListed' : 'toastUnlisted', {code:p.code}));
+}
+
+function editPrice(el, code){
+  var p = findProduct(code); if(!p) return;
+  if(el.querySelector('input')) return;
+  var cur = Number(p.price) || 0;
+  el.innerHTML = '<input class="price-input" type="number" min="0" step="1" value="' + cur + '">';
+  var input = el.querySelector('input');
+  input.focus(); input.select();
+  var done = false;
+  function commit(){
+    if(done) return; done = true;
+    var v = parseFloat(input.value);
+    p.price = (isFinite(v) && v >= 0) ? Math.round(v * 100) / 100 : 0;
+    save(); render();
+    showToast(t('toastPriceSaved', {code:p.code}));
+  }
+  function cancel(){ if(done) return; done = true; render(); }
+  input.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); commit(); }
+    if(ev.key === 'Escape'){ ev.preventDefault(); cancel(); }
+    ev.stopPropagation();
+  });
+  input.addEventListener('blur', commit);
+  input.addEventListener('click', function(ev){ ev.stopPropagation(); });
+}
+
+/* ========== 弹窗基础 ========== */
+var detailCode = null, detailIdx = 0;
+var noticeHidden = false;
+var cfCallback = null;
+
+function closeMask(id){
+  var m = $(id); if(!m) return;
+  m.classList.remove('show');
+  if(document.querySelectorAll('.mask.show').length === 0) document.body.style.overflow = '';
+  if(id === 'detailMask') detailCode = null;
+}
+
+function confirmDialog(title, text, cb){
+  $('cfTitle').textContent = title;
+  $('cfText').textContent = text;
+  cfCallback = cb;
+  $('confirmMask').classList.add('show');
+}
+
+window.__bigErr = function(img){
+  var box = img.closest('.big');
+  if(box) box.classList.add('nofoto');
+  img.style.display = 'none';
+};
+
+/* ========== 详情 ========== */
+function openDetail(code){
+  var p = findProduct(code); if(!p) return;
+  detailCode = code; detailIdx = 0;
+  renderDetail();
+  $('detailMask').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderDetail(){
+  var p = detailCode ? findProduct(detailCode) : null;
+  if(!p){ closeMask('detailMask'); return; }
+  var imgs = p.images || [];
+  if(detailIdx >= imgs.length) detailIdx = 0;
+  if(detailIdx < 0) detailIdx = imgs.length - 1;
+  var has = imgs.length > 0;
+
+  var big = has ? '<img src="' + srcOf(imgs[detailIdx]) + '" alt="' + esc(p.code) + '" onerror="window.__bigErr(this)">' : '';
+  var nav = imgs.length > 1 ? '<button class="nav prev" data-nav="-1">‹</button><button class="nav next" data-nav="1">›</button>' : '';
+  var idxTag = has ? '<span class="idx">' + (detailIdx + 1) + ' / ' + imgs.length + '</span>' : '';
+  var thumbs = imgs.map(function(src, i){
+    return '<div class="ti ' + (i === detailIdx ? 'on' : '') + '" data-idx="' + i + '" draggable="true">' +
+        '<img src="' + srcOf(src) + '" alt="">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<button class="x" data-del="' + i + '" title="' + esc(t('btnDelImg')) + '" aria-label="' + esc(t('btnDelImg')) + '">×</button>' +
+      '</div>';
+  }).join('');
+
+  var meta = t(imgs.length === 1 ? 'detailMeta1' : 'detailMeta', {n: imgs.length, code: '<span class="ltr">' + esc(p.code) + '</span>'});
+  var ph = t('bigNofoto', {path: esc('D:\\eric\\pic\\' + p.code)});
+
+  $('detailModal').innerHTML = '' +
+    '<div class="modal-head"><h3>' + esc(t('detailTitle')) + '</h3><button class="close" data-close="detailMask">×</button></div>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-left">' +
+        '<div class="big ' + (has ? '' : 'nofoto') + '">' + big + nav + idxTag +
+          '<div class="ph">' + ph + '</div>' +
+        '</div>' +
+        '<div class="thumbs">' + thumbs + '</div>' +
+        '<div class="dragtip">' + esc(t('dragTip')) + '</div>' +
+      '</div>' +
+      '<div class="detail-right">' +
+        '<div class="detail-code">' + esc(p.code) + '</div>' +
+        '<div class="detail-meta">' + meta + '</div>' +
+        '<div class="tiny">' + esc(t('detailHint')) + '</div>' +
+        '<div class="field"><label>' + esc(t('priceLabel')) + '</label>' +
+          '<div class="price-box"><span>¥</span><input id="dPrice" type="number" min="0" step="1" value="' + (Number(p.price) || 0) + '"></div>' +
+        '</div>' +
+        '<div class="listing-row"><div>' +
+            '<div class="t">' + esc(t('listingLabel')) + '</div>' +
+            '<div class="s">' + esc(t(p.listed ? 'listedOn' : 'listedOff')) + '</div>' +
+          '</div>' +
+          '<button class="switch ' + (p.listed ? 'on' : '') + '" id="dSwitch" role="switch" aria-checked="' + p.listed + '"><span class="knob"></span></button>' +
+        '</div>' +
+        '<div class="detail-actions">' +
+          '<button class="btn sm" id="dAdd">' + esc(t('btnAddImg')) + '</button>' +
+          '<button class="btn sm danger" id="dDel">' + esc(t('btnDelete')) + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ========== 单张图片：移除与排序 ========== */
+function removeImage(code, idx){
+  var p = findProduct(code);
+  if(!p) return;
+  var imgs = p.images || [];
+  if(idx < 0 || idx >= imgs.length) return;
+  confirmDialog(t('cfImgTitle'), t('cfImgText', {code:'<span class="ltr">' + esc(code) + '</span>'}), function(){
+    var q = findProduct(code);
+    if(!q) return;
+    var list = q.images || [];
+    if(idx >= list.length) return;
+    list.splice(idx, 1);
+    if(detailIdx > idx) detailIdx--;
+    if(detailIdx >= list.length) detailIdx = Math.max(0, list.length - 1);
+    save(); render(); renderDetail();
+    showToast(t('toastImgDeleted'));
+  });
+}
+
+function moveImage(code, from, to){
+  var p = findProduct(code);
+  if(!p) return;
+  var list = p.images || [];
+  if(from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) return;
+  var item = list.splice(from, 1)[0];
+  list.splice(to, 0, item);
+  if(detailIdx === from) detailIdx = to;
+  save(); render(); renderDetail();
+  showToast(t(to === 0 ? 'toastCoverChanged' : 'toastImgMoved'));
+}
+
+/* ========== 载入文件夹扫描 ========== */
+function getSelfDirName(){
+  try{
+    var segs = decodeURIComponent(location.pathname).split('/').filter(Boolean);
+    return segs.length >= 2 ? segs[segs.length - 2] : '';
+  }catch(e){ return ''; }
+}
+
+function scanFiles(files){
+  var selfDir = getSelfDirName().toLowerCase();
+  var map = {}, order = [], totalImgs = 0;
+
+  files.forEach(function(f){
+    if(!isImage(f.name)) return;
+    var rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
+    var segs = rel.split('/').filter(Boolean);
+    if(segs.length < 2) return;
+
+    var si = -1, i;
+    for(i = 0; i < segs.length - 1; i++){
+      if(segs[i].toLowerCase() === selfDir){ si = i; break; }
+    }
+    var code, path;
+    if(si >= 0){ code = segs[si + 1]; path = segs.slice(si + 1).join('/'); }
+    else { code = segs[0]; path = segs.join('/'); }
+
+    if(!map[code]){ map[code] = []; order.push(code); }
+    map[code].push(path);
+    totalImgs++;
+  });
+
+  if(!order.length){
+    showToast(t('toastNoFolder'));
+    return;
+  }
+
+  order.forEach(function(code){
+    var imgs = map[code].slice().sort(function(a,b){ return a.localeCompare(b, 'zh', {numeric:true}); });
+    var p = findProduct(code);
+    if(p){
+      p.images = uniq(p.images.concat(imgs));
+      delete p.demo;
+    }else{
+      state.products.push({code:code, price:0, listed:true, images:imgs});
+    }
+  });
+
+  state.products = state.products.filter(function(p){ return !p.demo || !!map[p.code]; });
+
+  save(); render();
+  showToast(t('toastScanned', {n: order.length, m: totalImgs}));
+}
+
+/* ========== 新增款号 / 补图 ========== */
+var newFiles = [], newListed = true, pendingMode = null, pendingAddCode = null;
+
+function refreshPicked(){
+  var box = $('newPicked');
+  if(!box) return;
+  if(!newFiles.length){ box.style.display = 'none'; box.textContent = ''; return; }
+  var names = newFiles.slice(0, 4).join(', ') + (newFiles.length > 4 ? ' …' : '');
+  box.style.display = 'block';
+  box.textContent = t('pickedN', {n: newFiles.length, names: names});
+}
+
+function openNew(){
+  newFiles = []; newListed = true;
+  pendingMode = null; pendingAddCode = null;
+  $('newCode').value = '';
+  $('newPrice').value = '';
+  $('newErr').style.display = 'none';
+  $('newSwitch').classList.add('on');
+  $('newSwitch').setAttribute('aria-checked','true');
+  refreshPicked();
+  $('newMask').classList.add('show');
+}
+
+/* ========== 导入导出 ========== */
+function exportData(){
+  var data = {v:2, app:'dress-lookbook', exportedAt:new Date().toISOString(), products:state.products};
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'dress-styles.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  showToast(t('toastExported', {n: state.products.length}));
+}
+
+function importData(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var d = JSON.parse(String(reader.result));
+      var list = Array.isArray(d) ? d : (d && d.products);
+      if(!Array.isArray(list)) throw new Error('bad');
+      var valid = list.filter(function(p){ return p && p.code; }).map(function(p){
+        return {
+          code: String(p.code),
+          price: Number(p.price) || 0,
+          listed: !!p.listed,
+          images: Array.isArray(p.images) ? p.images.map(String) : []
+        };
+      });
+      state.products = valid;
+      save(); render();
+      showToast(t('toastImported', {n: valid.length}));
+    }catch(e){
+      showToast(t('toastImportFail'));
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ========== 事件绑定 ========== */
+function bindAll(){
+  $('q').addEventListener('input', function(){ state.q = this.value; render(); });
+
+  $('filterSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    state.filter = b.getAttribute('data-f');
+    syncFilterSeg(); render();
+  });
+
+  $('sortSel').addEventListener('change', function(){ state.sort = this.value; render(); });
+
+  $('langSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    setLang(b.getAttribute('data-lang'));
+  });
+
+  $('btnScan').addEventListener('click', function(){ $('scanMask').classList.add('show'); });
+  $('btnPickDir').addEventListener('click', function(){
+    closeMask('scanMask');
+    setTimeout(function(){ $('dirInput').click(); }, 30);
+  });
+  $('btnNew').addEventListener('click', openNew);
+
+  $('btnExport').addEventListener('click', exportData);
+  $('btnImport').addEventListener('click', function(){ $('jsonInput').click(); });
+  $('btnClear').addEventListener('click', function(){
+    if(!state.products.length){ showToast(t('toastNothing')); return; }
+    confirmDialog(t('cfClearTitle'), t('cfClearText'), function(){
+      state.products = []; save(); render();
+      showToast(t('toastCleared'));
+    });
+  });
+  function setAllListed(v){
+    if(!state.products.length){ showToast(t('toastNothing')); return; }
+    state.products.forEach(function(p){ p.listed = v; });
+    save(); render();
+    showToast(t(v ? 'toastAllOn' : 'toastAllOff', {n: state.products.length}));
+  }
+  $('btnAllOn').addEventListener('click', function(){ setAllListed(true); });
+  $('btnAllOff').addEventListener('click', function(){ setAllListed(false); });
+
+  $('btnHideNotice').addEventListener('click', function(){
+    noticeHidden = true; $('demoNotice').style.display = 'none';
+  });
+
+  $('dirInput').addEventListener('change', function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    if(files.length) scanFiles(files);
+  });
+
+  $('newSwitch').addEventListener('click', function(e){
+    e.preventDefault();
+    newListed = !newListed;
+    this.classList.toggle('on', newListed);
+    this.setAttribute('aria-checked', newListed);
+  });
+
+  $('btnNewPick').addEventListener('click', function(){
+    var code = $('newCode').value.trim();
+    if(!code){
+      $('newErr').style.display = 'block';
+      $('newErr').textContent = t('errNeedCode');
+      return;
+    }
+    $('newErr').style.display = 'none';
+    pendingMode = 'new';
+    $('addImgsInput').click();
+  });
+
+  $('btnNewSave').addEventListener('click', function(){
+    var code = $('newCode').value.trim();
+    var err = $('newErr');
+    if(!code){
+      err.style.display = 'block'; err.textContent = t('errNeedCodeOnly'); return;
+    }
+    if(findProduct(code)){
+      err.style.display = 'block'; err.textContent = t('errExists', {code:code}); return;
+    }
+    var v = parseFloat($('newPrice').value);
+    v = (isFinite(v) && v >= 0) ? Math.round(v * 100) / 100 : 0;
+    state.products.push({
+      code: code, price: v, listed: newListed,
+      images: newFiles.map(function(n){ return code + '/' + n; })
+    });
+    save(); render(); closeMask('newMask');
+    showToast(t('toastCreated', {code:code}));
+  });
+
+  $('addImgsInput').addEventListener('change', function(){
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = '';
+    if(!files.length){ pendingMode = null; pendingAddCode = null; return; }
+
+    if(pendingMode === 'add'){
+      var p = pendingAddCode ? findProduct(pendingAddCode) : null;
+      if(p){
+        var imgs = files.filter(function(f){ return isImage(f.name); })
+                        .map(function(f){ return p.code + '/' + f.name; });
+        p.images = uniq(p.images.concat(imgs));
+        save(); render();
+        if(detailCode === p.code) renderDetail();
+        showToast(t('toastAdded', {n: imgs.length}));
+      }
+    }else if(pendingMode === 'new'){
+      files.forEach(function(f){ if(isImage(f.name)) newFiles.push(f.name); });
+      newFiles = uniq(newFiles);
+      refreshPicked();
+    }
+    pendingMode = null; pendingAddCode = null;
+  });
+
+  /* 缩略图拖动排序 */
+  var dragFrom = -1;
+  $('detailModal').addEventListener('dragstart', function(e){
+    var ti = e.target.closest ? e.target.closest('.ti') : null;
+    if(!ti) return;
+    dragFrom = parseInt(ti.getAttribute('data-idx'), 10);
+    ti.classList.add('dragging');
+    try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); }catch(err){}
+  });
+  $('detailModal').addEventListener('dragover', function(e){
+    var ti = e.target.closest ? e.target.closest('.ti') : null;
+    if(!ti) return;
+    e.preventDefault();
+    try{ e.dataTransfer.dropEffect = 'move'; }catch(err){}
+    ti.classList.add('over');
+  });
+  $('detailModal').addEventListener('dragleave', function(e){
+    var ti = e.target.closest ? e.target.closest('.ti') : null;
+    if(ti) ti.classList.remove('over');
+  });
+  $('detailModal').addEventListener('drop', function(e){
+    var ti = e.target.closest ? e.target.closest('.ti') : null;
+    if(!ti) return;
+    e.preventDefault();
+    ti.classList.remove('over');
+    var to = parseInt(ti.getAttribute('data-idx'), 10);
+    var from = dragFrom;
+    dragFrom = -1;
+    if(from >= 0 && to >= 0 && detailCode) moveImage(detailCode, from, to);
+  });
+  $('detailModal').addEventListener('dragend', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#detailModal .ti'), function(el){
+      el.classList.remove('dragging'); el.classList.remove('over');
+    });
+    dragFrom = -1;
+  });
+
+  /* 详情弹窗 */
+  $('detailModal').addEventListener('click', function(e){
+    var p = detailCode ? findProduct(detailCode) : null;
+    if(!p) return;
+
+    var delBtn = e.target.closest('[data-del]');
+    if(delBtn){
+      removeImage(p.code, parseInt(delBtn.getAttribute('data-del'), 10));
+      return;
+    }
+
+    var nav = e.target.closest('[data-nav]');
+    if(nav){ detailIdx += parseInt(nav.getAttribute('data-nav'), 10); renderDetail(); return; }
+
+    var th = e.target.closest('[data-idx]');
+    if(th){ detailIdx = parseInt(th.getAttribute('data-idx'), 10); renderDetail(); return; }
+
+    if(e.target.closest('#dSwitch')){
+      p.listed = !p.listed;
+      save(); render(); renderDetail();
+      showToast(t(p.listed ? 'toastListed' : 'toastUnlisted', {code:p.code}));
+      return;
+    }
+    if(e.target.closest('#dAdd')){
+      pendingMode = 'add'; pendingAddCode = p.code;
+      $('addImgsInput').click(); return;
+    }
+    if(e.target.closest('#dDel')){
+      var code = p.code;
+      confirmDialog(t('cfDelTitle'), t('cfDelText', {code:code}), function(){
+        state.products = state.products.filter(function(x){ return x.code !== code; });
+        save(); render(); closeMask('detailMask');
+        showToast(t('toastDeleted', {code:code}));
+      });
+    }
+  });
+
+  $('detailModal').addEventListener('change', function(e){
+    if(e.target && e.target.id === 'dPrice'){
+      var p = detailCode ? findProduct(detailCode) : null;
+      if(!p) return;
+      var v = parseFloat(e.target.value);
+      p.price = (isFinite(v) && v >= 0) ? Math.round(v * 100) / 100 : 0;
+      save(); render();
+      showToast(t('toastPriceSaved', {code:p.code}));
+    }
+  });
+
+  $('cfOk').addEventListener('click', function(){
+    var cb = cfCallback; cfCallback = null;
+    closeMask('confirmMask');
+    if(cb) cb();
+  });
+
+  ['detailMask','scanMask','newMask','confirmMask'].forEach(function(id){
+    $(id).addEventListener('click', function(e){ if(e.target === this) closeMask(id); });
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-close]') : null;
+    if(b) closeMask(b.getAttribute('data-close'));
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      var masks = document.querySelectorAll('.mask.show');
+      if(!masks.length) return;
+      closeMask(masks[masks.length - 1].id);
+      return;
+    }
+    if(detailCode && $('detailMask').classList.contains('show')){
+      if(e.key === 'ArrowLeft'){ detailIdx--; renderDetail(); }
+      if(e.key === 'ArrowRight'){ detailIdx++; renderDetail(); }
+    }
+  });
+}
+
+/* ========== 启动 ========== */
+function init(){
+  state.storageOK = probeStorage();
+
+  var storedLang = null;
+  try{ storedLang = localStorage.getItem(LANG_KEY); }catch(e){}
+  state.lang = (storedLang && I18N[storedLang]) ? storedLang : 'zh';
+
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY); }catch(e){ raw = null; }
+
+  if(raw){
+    try{
+      var d = JSON.parse(raw);
+      state.products = (d && Array.isArray(d.products)) ? d.products : [];
+    }catch(e){ state.products = []; }
+  }else{
+    state.products = DEMO.map(function(d){
+      return {code:d.code, price:d.price, listed:d.listed, images:d.images.slice(), demo:true};
+    });
+  }
+
+  state.products = state.products.filter(function(p){ return p && p.code && !p.demo; }).map(function(p){
+    p.code = String(p.code);
+    p.price = Number(p.price) || 0;
+    p.listed = !!p.listed;
+    p.images = Array.isArray(p.images) ? p.images.map(String) : [];
+    return p;
+  });
+
+  bindGrid();
+  bindAll();
+  applyI18n();
+
+  if(!state.storageOK) showToast(t('toastStorage'));
+}
+
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>款式管理台 · CARAMEL Lounge</title>
+<style>
+:root{
+  --ink:#17150f;--paper:#fdfbf8;--sand:#f1e9de;--line:#e6ddd0;
+  --muted:#8b8375;--caramel:#a4713c;--ok:#2f6b4f;--warn:#b4452f;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#efe8dd;color:var(--ink);
+  font-family:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  font-size:14px;line-height:1.6;
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header.top{
+  position:sticky;top:0;z-index:20;background:rgba(239,232,221,.95);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.top-inner{max-width:1000px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-family:Georgia,serif;font-size:15px;letter-spacing:.2em;text-transform:uppercase;line-height:1.3}
+.brand small{display:block;font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:none;margin-top:2px}
+.spacer{flex:1}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 13px;border-radius:3px;border:1px solid var(--line);
+  background:#fff;font-size:12px;letter-spacing:.03em;white-space:nowrap;
+}
+.btn:hover{border-color:#cdbfae}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 10px;font-size:11px}
+.btn[disabled]{opacity:.45;cursor:default}
+
+.statusbar{
+  max-width:1000px;margin:0 auto;padding:0 18px 9px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:11.5px;color:var(--muted);
+}
+.dot{width:6px;height:6px;border-radius:50%;background:#c9bfae;display:inline-block}
+.dot.live{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.statusbar strong{font-weight:500;color:#4a443c}
+
+.tip{
+  background:#fff;border:1px solid var(--line);border-radius:5px;
+  padding:14px 16px;margin-bottom:16px;font-size:12.5px;color:#5b5449;line-height:1.8;
+}
+.tip b{color:var(--ink)}
+.tip ol{margin:6px 0 0;padding-left:18px}
+.tip code{background:#f5efe6;padding:1px 5px;border-radius:3px;font-size:11.5px}
+
+.banner{
+  display:none;gap:12px;align-items:center;flex-wrap:wrap;
+  background:#fff6e6;border:1px solid #ead9b6;border-radius:5px;
+  padding:11px 14px;margin-bottom:14px;font-size:12.5px;color:#6b5a3c;
+}
+.banner.show{display:flex}
+.banner .spacer{flex:1}
+
+.list{display:grid;gap:14px}
+.card{
+  display:grid;grid-template-columns:120px 1fr;gap:16px;
+  background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px;
+}
+.thumbs{display:flex;gap:4px;flex-wrap:wrap;align-content:flex-start}
+.thumbs img{width:56px;height:72px;object-fit:cover;background:var(--sand);border-radius:3px;border:1px solid var(--line)}
+.thumbs .ph{
+  width:56px;height:72px;border:1px dashed #d6cabb;border-radius:3px;
+  display:grid;place-items:center;font-size:9px;color:#b5aa9a;text-align:center;padding:4px;
+}
+.thumbs .ph.vid{border-style:solid;border-color:#e2d2b8;background:#fdf5e8;color:#a4713c}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;min-width:0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1 / -1}
+.f label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.f input[type=text],.f select,.f textarea{
+  width:100%;border:1px solid var(--line);border-radius:3px;
+  padding:7px 9px;font-size:13px;background:#fdfcf9;
+}
+.f textarea{resize:vertical;min-height:58px;line-height:1.55}
+.f input[type=text]:focus,.f select:focus,.f textarea:focus{outline:none;border-color:#c4ab8b;background:#fff}
+.card-foot{grid-column:1 / -1;display:flex;align-items:center;gap:8px;padding-top:4px;flex-wrap:wrap}
+.card-foot .idx{font-size:10px;letter-spacing:.14em;color:#b5aa9a;text-transform:uppercase}
+.mvbox{display:inline-flex;align-items:center;gap:4px}
+.mvbox .mv{
+  width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:3px;
+  background:#fff;font-size:12px;text-align:center;
+}
+.mvbox .mv:focus{outline:none;border-color:var(--caramel)}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#5b5449}
+.check input{width:14px;height:14px;accent-color:#17150f}
+
+.empty{background:#fff;border:1px dashed var(--line);border-radius:6px;padding:48px 20px;text-align:center;color:var(--muted);font-size:13px}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);
+  background:rgba(23,21,15,.92);color:#fff;font-size:12px;letter-spacing:.04em;
+  padding:10px 16px;border-radius:22px;opacity:0;pointer-events:none;transition:.25s;z-index:99;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.bad{background:rgba(160,55,40,.95)}
+
+footer.foot{text-align:center;font-size:11px;color:#a89e90;padding:26px 0 0;letter-spacing:.04em}
+
+@media (max-width:720px){
+  .card{grid-template-columns:1fr}
+  .thumbs{order:-1}
+  .fields{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Caramel Lounge<small>款式管理台</small></div>
+    <div class="spacer"></div>
+    <button class="btn" id="btnBind">绑定文件夹（自动保存）</button>
+    <button class="btn" id="btnAdd">＋ 新增款式</button>
+    <button class="btn ghost" id="btnReset">恢复为 looks.js</button>
+    <button class="btn" id="btnCopy">复制代码</button>
+    <button class="btn primary" id="btnExport">导出 looks.js</button>
+  </div>
+  <div class="statusbar" id="statusbar"></div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="banner">
+    <span id="bannerText"></span>
+    <div class="spacer"></div>
+    <button class="btn small" id="btnRestoreDraft">使用浏览器里的草稿</button>
+    <button class="btn small ghost" id="btnDropDraft">丢弃草稿</button>
+  </div>
+
+  <div class="tip">
+    <b>建议先点「绑定文件夹」：</b>选中这个网页所在的文件夹，之后每次修改都会自动写回 <code>looks.js</code>，不再怕清缓存。
+    <ol>
+      <li>弹窗里选 <code>D:\eric\code\web</code>，允许编辑权限；状态灯变绿即生效。</li>
+      <li>没绑定也能改，但内容只存在当前浏览器里，需要点「导出 looks.js」手动覆盖。</li>
+      <li>图片地址一行一条，第一条是封面；多个地址就是可左右滑动的多图。</li>
+      <li>视频同理一行一条（mp4 / webm）。信息流封面永远是第一张图；点开全屏后视频排在最上面，静音自动播放，播放条上可开声音。</li>
+      <li>排序：卡片底部填数字再点「移动」，<b>正数往上移，负数往下移</b>（如填 3 上移 3 行，填 -3 下移 3 行），回车即可。</li>
+    </ol>
+  </div>
+
+  <div class="list" id="list"></div>
+  <footer class="foot">数据源：looks.js · 全部在本机处理，不上传任何内容</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="looks.js"></script>
+<script>
+const CATS = [
+  ['dresses','Dresses 连衣裙'],
+  ['outerwear','Outerwear 外套'],
+  ['knitwear','Knitwear 针织'],
+  ['occasion','Occasion 礼服'],
+  ['suiting','Suiting 套装'],
+  ['accessories','Accessories 配饰']
+];
+const DRAFT_KEY = 'caramel.looks.draft';
+const BASE = (window.LOOKS || []).map(l => normalize(l));
+
+const $ = s => document.querySelector(s);
+const listEl = $('#list');
+
+let looks = BASE.map(clone);
+let dirHandle = null;
+let pendingHandle = null;
+let autoTimer = null;
+let lastSaved = null;
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function normalize(l){
+  return {
+    id: l.id || '',
+    name: l.name || '',
+    cat: l.cat || 'dresses',
+    material: l.material || '',
+    isNew: !!l.isNew,
+    imgs: Array.isArray(l.imgs) ? l.imgs.slice() : (l.img ? [l.img] : []),
+    videos: Array.isArray(l.videos) ? l.videos.slice() : (l.video ? [l.video] : []),
+    caption: l.caption || '',
+    desc: l.desc || ''
+  };
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+/* ---------- 本地草稿 ---------- */
+function readDraft(){
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(Array.isArray(o)) return {savedAt:null, data:o.map(normalize)};
+    if(o && Array.isArray(o.data)) return {savedAt:o.savedAt || null, data:o.data.map(normalize)};
+  }catch(e){}
+  return null;
+}
+function writeDraft(){
+  try{
+    lastSaved = Date.now();
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({savedAt:lastSaved, data:looks}));
+  }catch(e){}
+}
+function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+
+/* ---------- IndexedDB 记住文件夹 ---------- */
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('caramel-fs', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('handles');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k){
+  try{
+    const db = await idbOpen();
+    return await new Promise(res => {
+      const q = db.transaction('handles','readonly').objectStore('handles').get(k);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => res(null);
+    });
+  }catch(e){ return null; }
+}
+async function idbSet(k, v){
+  try{
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('handles','readwrite');
+      tx.objectStore('handles').put(v, k);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- 写文件 ---------- */
+async function writeLooksFile(){
+  if(!dirHandle) return false;
+  try{
+    const fh = await dirHandle.getFileHandle('looks.js', {create:true});
+    const w = await fh.createWritable();
+    await w.write(buildCode());
+    await w.close();
+    renderStatus('saved');
+    return true;
+  }catch(e){
+    renderStatus('error', e.message);
+    return false;
+  }
+}
+function scheduleAutoSave(){
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { if(dirHandle) writeLooksFile(); }, 700);
+}
+
+/* ---------- 状态条 ---------- */
+function renderStatus(state, detail){
+  const bar = $('#statusbar');
+  const t = lastSaved ? new Date(lastSaved).toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}) : '—';
+  let dot = 'dot', text = '';
+
+  if(dirHandle){
+    dot += ' live';
+    text = state === 'error'
+      ? `<strong>写入失败</strong>：${esc(detail || '请重新绑定文件夹')}`
+      : `<strong>自动保存已开启</strong> · 修改会直接写入 looks.js（上次 ${t}）`;
+  } else if(pendingHandle){
+    dot += ' warn';
+    text = '<strong>需要重新授权</strong> · 浏览器已记住文件夹，点「绑定文件夹」确认一次即可恢复自动保存';
+  } else {
+    dot += ' warn';
+    text = `<strong>未绑定文件夹</strong> · 内容只存于当前浏览器（上次 ${t}），请点「导出 looks.js」保存`;
+  }
+  bar.innerHTML = `<span class="${dot}"></span>${text}<div class="spacer"></div><span>共 ${looks.length} 个款式</span>`;
+  $('#btnBind').textContent = dirHandle
+    ? '已绑定：' + (dirHandle.name || '文件夹') + ' · 更换'
+    : (pendingHandle ? '恢复自动保存' : '绑定文件夹（自动保存）');
+}
+
+/* ---------- 列表 ---------- */
+function thumbsHTML(imgs, videos){
+  const vids = (videos || []).filter(Boolean);
+  const shown = imgs.filter(Boolean).slice(0, 3);
+  const vidBadge = vids.length ? `<div class="ph vid">视频<br>${vids.length}</div>` : '';
+  if(!shown.length) return vidBadge || `<div class="ph">暂无<br>图片</div>`;
+  return shown.map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.opacity=.25">`).join('')
+    + (imgs.length > 3 ? `<div class="ph">+${imgs.length - 3}</div>` : '')
+    + vidBadge;
+}
+
+function cardHTML(l, i){
+  return `
+  <div class="card" data-i="${i}">
+    <div class="thumbs" data-thumbs>${thumbsHTML(l.imgs, l.videos)}</div>
+    <div class="fields">
+      <div class="f">
+        <label>款式名称</label>
+        <input type="text" data-field="name" value="${esc(l.name)}" placeholder="Ivory Column Dress">
+      </div>
+      <div class="f">
+        <label>分类</label>
+        <select data-field="cat">
+          ${CATS.map(([k, label]) => `<option value="${k}" ${l.cat === k ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="f">
+        <label>面料 / 材质</label>
+        <input type="text" data-field="material" value="${esc(l.material)}" placeholder="Heavy Satin">
+      </div>
+      <div class="f">
+        <label>ID / 货号（显示在图片右下角，可留空）</label>
+        <input type="text" data-field="id" value="${esc(l.id)}" placeholder="自动生成 look-01">
+      </div>
+      <div class="f wide">
+        <label>图片地址（每行一条，Cloudflare URL 或本地路径）</label>
+        <textarea data-field="imgs" rows="3" placeholder="https://pub-xxxx.r2.dev/looks/ivory-01.jpg">${esc(l.imgs.join('\n'))}</textarea>
+      </div>
+      <div class="f wide">
+        <label>视频地址（每行一条，mp4 / webm；信息流封面用第一张图，点开全屏后视频排在最上面）</label>
+        <textarea data-field="videos" rows="2" placeholder="https://pub-xxxx.r2.dev/looks/ivory-walk.mp4">${esc(l.videos.join('\n'))}</textarea>
+      </div>
+      <div class="f wide">
+        <label>图像流短文案</label>
+        <textarea data-field="caption" rows="2">${esc(l.caption)}</textarea>
+      </div>
+      <div class="f wide">
+        <label>全屏看图详细描述</label>
+        <textarea data-field="desc" rows="3">${esc(l.desc)}</textarea>
+      </div>
+    </div>
+    <div class="card-foot">
+      <span class="idx">No.${String(i + 1).padStart(2, '0')}</span>
+      <label class="check"><input type="checkbox" data-field="isNew" ${l.isNew ? 'checked' : ''}> 标记为 New</label>
+      <div class="spacer"></div>
+      <span class="mvbox">
+        <input type="text" inputmode="numeric" class="mv" data-mv value="1" title="正数往上移，负数往下移">
+        <button class="btn small" data-act="move">移动</button>
+      </span>
+      <button class="btn small" data-act="top" ${i === 0 ? 'disabled' : ''}>⇈ 置顶</button>
+      <button class="btn small" data-act="up" ${i === 0 ? 'disabled' : ''}>↑ 上移</button>
+      <button class="btn small" data-act="down" ${i === looks.length - 1 ? 'disabled' : ''}>↓ 下移</button>
+      <button class="btn small" data-act="del">删除</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  if(!looks.length){
+    listEl.innerHTML = `<div class="empty">还没有款式，点右上角「＋ 新增款式」开始。</div>`;
+  } else {
+    listEl.innerHTML = looks.map(cardHTML).join('');
+  }
+  renderStatus();
+}
+
+function toast(msg, bad){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = 'toast', 2200);
+}
+
+/* ---------- 编辑 ---------- */
+listEl.addEventListener('input', e => {
+  const card = e.target.closest('.card');
+  if(!card) return;
+  const i = +card.dataset.i;
+  const field = e.target.dataset.field;
+  if(!field || !looks[i]) return;
+
+  if(field === 'imgs' || field === 'videos'){
+    const arr = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
+    looks[i][field] = arr;
+    const box = card.querySelector('[data-thumbs]');
+    if(box) box.innerHTML = thumbsHTML(looks[i].imgs, looks[i].videos);
+  } else if(field === 'isNew'){
+    looks[i].isNew = e.target.checked;
+  } else {
+    looks[i][field] = e.target.value;
+  }
+  writeDraft();
+  scheduleAutoSave();
+  renderStatus();
+});
+
+/* 在行数输入框里按回车 = 点「移动」 */
+listEl.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' || !e.target.matches('[data-mv]')) return;
+  e.preventDefault();
+  const card = e.target.closest('.card');
+  const btn = card && card.querySelector('[data-act="move"]');
+  if(btn) btn.click();
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if(!btn) return;
+  const card = btn.closest('.card');
+  const i = card ? +card.dataset.i : -1;
+  const act = btn.dataset.act;
+
+  if(act === 'del'){
+    if(!confirm('确定删除这个款式？')) return;
+    looks.splice(i, 1);
+    afterChange('已删除');
+  }
+  if(act === 'top' && i > 0){
+    const [item] = looks.splice(i, 1);
+    looks.unshift(item);
+    afterChange('已置顶');
+    const first = listEl.firstElementChild;
+    if(first) first.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  if(act === 'move' && i > -1){
+    const inp = card.querySelector('[data-mv]');
+    const n = parseInt(String(inp ? inp.value : '').trim(), 10);
+    if(!n){
+      toast('先填行数：正数往上移，负数往下移', true);
+      if(inp) inp.focus();
+      return;
+    }
+    const to = Math.min(looks.length - 1, Math.max(0, i - n));
+    if(to === i){
+      toast(n > 0 ? '已经在最顶部了' : '已经在最底部了', true);
+      return;
+    }
+    const [item] = looks.splice(i, 1);
+    looks.splice(to, 0, item);
+    afterChange(`已${i - to > 0 ? '上' : '下'}移 ${Math.abs(i - to)} 行，现在第 ${to + 1} 位`);
+    const el = listEl.children[to];
+    if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+  if(act === 'up' && i > 0){
+    [looks[i - 1], looks[i]] = [looks[i], looks[i - 1]];
+    afterChange();
+  }
+  if(act === 'down' && i < looks.length - 1){
+    [looks[i + 1], looks[i]] = [looks[i], looks[i + 1]];
+    afterChange();
+  }
+});
+
+function afterChange(msg){
+  writeDraft();
+  render();
+  if(dirHandle) writeLooksFile();
+  if(msg) toast(msg);
+}
+
+/* ---------- 顶部按钮 ---------- */
+$('#btnAdd').onclick = () => {
+  looks.unshift({
+    id: nextId(),
+    name: '新款式', cat: 'dresses', material: '', isNew: true,
+    imgs: [], videos: [], caption: '', desc: ''
+  });
+  afterChange('已新增到顶部');
+  const first = listEl.firstElementChild;
+  if(first){
+    first.scrollIntoView({behavior:'smooth', block:'center'});
+    const nameInput = first.querySelector('[data-field="name"]');
+    if(nameInput){
+      setTimeout(() => {
+        nameInput.focus();
+        nameInput.select();
+      }, 260);
+    }
+  }
+};
+
+/* 生成不重复的新 ID */
+function nextId(){
+  let n = looks.length + 1, id;
+  do{ id = 'look-' + String(n).padStart(2, '0'); n++; }
+  while(looks.some(l => l.id === id));
+  return id;
+}
+
+$('#btnReset').onclick = () => {
+  if(!confirm('放弃当前编辑，恢复为 looks.js 里的内容？')) return;
+  looks = BASE.map(clone);
+  clearDraft();
+  lastSaved = null;
+  render();
+  if(dirHandle) writeLooksFile();
+  toast('已恢复为 looks.js 内容');
+};
+
+$('#btnBind').onclick = async () => {
+  if(!window.showDirectoryPicker){
+    toast('这个浏览器不支持自动写入，请用「导出 looks.js」', true);
+    return;
+  }
+  try{
+    let handle = pendingHandle;
+    if(!handle) handle = await window.showDirectoryPicker({mode:'readwrite', id:'caramel-looks'});
+    if(handle.requestPermission){
+      const p = await handle.requestPermission({mode:'readwrite'});
+      if(p !== 'granted'){ toast('没有拿到写入权限', true); return; }
+    }
+    dirHandle = handle;
+    pendingHandle = null;
+    await idbSet('dir', handle);
+    const ok = await writeLooksFile();
+    renderStatus();
+    toast(ok ? '已绑定，之后修改会自动写入 looks.js' : '已绑定，但写入失败，请检查文件是否被占用', !ok);
+  }catch(err){
+    if(err && err.name === 'AbortError') return;
+    toast('绑定失败：' + (err && err.message ? err.message : '未知错误'), true);
+  }
+};
+
+/* ---------- 导出 ---------- */
+function buildCode(){
+  const body = looks.map(l => {
+    const item = {
+      id: l.id || '',
+      name: l.name || '',
+      cat: l.cat || 'dresses',
+      material: l.material || '',
+      isNew: !!l.isNew,
+      imgs: l.imgs,
+      caption: l.caption || '',
+      desc: l.desc || ''
+    };
+    if((l.videos || []).length) item.videos = l.videos;
+    return '  ' + JSON.stringify(item).replace(/","/g, '", "');
+  }).join(',\n');
+
+  return `/* CARAMEL LOUNGE · 款式数据
+   由「管理台.html」生成。图片 / 视频可直接使用 Cloudflare 的公开 URL。
+   字段：id / name / cat / material / isNew / imgs[] / videos[] / caption / desc */
+window.LOOKS = [
+${body}
+];
+`;
+}
+
+$('#btnExport').onclick = () => {
+  const bad = looks.findIndex(l => !l.imgs.length && !(l.videos || []).length);
+  if(bad > -1 && !confirm(`第 ${bad + 1} 个款式没有图片也没有视频，导出后不会显示。仍要继续？`)) return;
+
+  const code = buildCode();
+  const blob = new Blob([code], {type:'text/javascript;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'looks.js';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast('已下载 looks.js，覆盖到项目文件夹即可');
+};
+
+$('#btnCopy').onclick = () => {
+  const box = document.createElement('textarea');
+  box.value = buildCode();
+  document.body.appendChild(box);
+  box.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  box.remove();
+  toast(ok ? '代码已复制' : '复制失败，请用「导出 looks.js」', !ok);
+};
+
+/* ---------- 草稿提示 ---------- */
+function draftBanner(){
+  const d = readDraft();
+  if(!d) return;
+  const same = JSON.stringify(d.data) === JSON.stringify(BASE);
+  if(same){ return; }
+  const when = d.savedAt ? new Date(d.savedAt).toLocaleString('zh-CN', {hour12:false}) : '时间未知';
+  $('#bannerText').innerHTML = `浏览器里有一份草稿（${when}，${d.data.length} 个款式），与 looks.js 不一致。`;
+  $('#banner').classList.add('show');
+
+  $('#btnRestoreDraft').onclick = () => {
+    looks = d.data.map(clone);
+    lastSaved = d.savedAt;
+    $('#banner').classList.remove('show');
+    render();
+    if(dirHandle) writeLooksFile();
+    toast('已载入草稿');
+  };
+  $('#btnDropDraft').onclick = () => {
+    clearDraft();
+    lastSaved = null;
+    $('#banner').classList.remove('show');
+    renderStatus();
+    toast('已丢弃草稿');
+  };
+}
+
+/* ---------- 启动 ---------- */
+(async function init(){
+  render();
+  draftBanner();
+
+  const h = await idbGet('dir');
+  if(h){
+    let perm = 'granted';
+    try{ perm = h.queryPermission ? await h.queryPermission({mode:'readwrite'}) : 'prompt'; }catch(e){ perm = 'prompt'; }
+    if(perm === 'granted'){
+      dirHandle = h;
+      renderStatus();
+    } else {
+      pendingHandle = h;
+      renderStatus();
+    }
+  }
+})();
+</script>
+</body>
+</html>

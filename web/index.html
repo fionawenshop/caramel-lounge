@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fdfbf8">
+<title>CARAMEL Lounge — The Collection</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap">
+<style>
+:root{
+  --ink:#17150f;
+  --paper:#fdfbf8;
+  --sand:#f1e9de;
+  --line:#e9e2d8;
+  --muted:#8d8578;
+  --caramel:#a4713c;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#e9e1d6;color:var(--ink);
+  font-family:var(--sans);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ============ shell ============ */
+.app{
+  position:relative;max-width:480px;margin:0 auto;
+  min-height:100vh;min-height:100dvh;background:var(--paper);
+  padding-bottom:calc(60px + env(safe-area-inset-bottom));
+  box-shadow:0 0 70px rgba(70,50,25,.14);
+}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;
+  height:52px;padding:0 16px;
+  background:rgba(253,251,248,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(233,226,216,.7);
+}
+.brand{font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;margin-left:-.3em}
+.brand small{
+  display:block;font-family:var(--sans);font-size:8px;font-weight:400;
+  letter-spacing:.34em;color:var(--muted);margin-top:1px;
+}
+.top-meta{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.5}
+
+.announce{
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  text-align:center;color:#7c7365;padding:7px 12px;background:#f6efe5;
+  border-bottom:1px solid rgba(233,226,216,.6);
+}
+
+/* ============ stories / categories ============ */
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none}
+.stories::-webkit-scrollbar{width:0;height:0}
+.story{flex:0 0 auto;width:64px;text-align:center}
+.story .ring{
+  display:block;width:62px;height:62px;margin:0 auto;border-radius:50%;padding:2.5px;
+  background:conic-gradient(from 210deg,#c9a26a,#f0e3cd,#b98f5e,#efe2d0,#c9a26a);
+}
+.story .ring.on{background:var(--ink)}
+.story .inner{display:block;width:100%;height:100%;border-radius:50%;padding:2.5px;background:var(--paper)}
+.story .inner img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.story span{
+  display:block;margin-top:6px;font-size:10.5px;letter-spacing:.03em;color:#6f665a;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.story.on span{color:var(--ink);font-weight:500}
+
+.filterbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:0 16px 6px;padding:8px 12px;background:#f6efe5;border-radius:6px;
+  font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+}
+.filterbar b{font-weight:600}
+.filterbar button{font-size:11px;letter-spacing:.05em;color:var(--caramel);border-bottom:1px solid var(--caramel);padding-bottom:1px}
+
+/* ============ feed post ============ */
+.post{padding:0 0 18px;margin-bottom:8px;border-bottom:1px solid rgba(233,226,216,.55)}
+.post-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:var(--sand);display:grid;place-items:center;flex:0 0 auto;
+  font-family:var(--serif);font-size:15px;color:#4a4237;
+}
+.who{flex:1;min-width:0;line-height:1.25}
+.who .u{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.who .loc{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+
+.post-media{position:relative;overflow:hidden;background:var(--sand)}
+.media-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.media-track::-webkit-scrollbar{display:none}
+.media-track > img,
+.media-track > video,
+.media-track > .media-item{
+  position:relative;
+  width:100%;flex:0 0 100%;aspect-ratio:4/5;
+  scroll-snap-align:start;scroll-snap-stop:always;
+  user-select:none;-webkit-user-drag:none;
+}
+.media-track img,
+.media-track video{width:100%;height:100%;object-fit:cover;display:block;background:#e8e0d4}
+.media-track video{object-fit:cover}
+.media-play{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(23,21,15,.06);transition:opacity .2s ease;
+}
+.media-play svg{filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
+.media-play.hide{opacity:0;pointer-events:none}
+.sound-btn{
+  position:absolute;right:10px;top:10px;z-index:3;
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(23,21,15,.55);color:#fff;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:grid;place-items:center;
+}
+.idtag{
+  position:absolute;right:8px;bottom:8px;z-index:3;
+  font-size:9px;letter-spacing:.1em;line-height:1;
+  padding:4px 6px;border-radius:20px;
+  color:#fff;background:rgba(23,21,15,.42);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  pointer-events:none;white-space:nowrap;
+}
+.counter{
+  position:absolute;top:10px;left:10px;
+  background:rgba(23,21,15,.5);color:#fff;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:20px;
+}
+.counter b{font-weight:500}
+
+.caption{padding:14px 14px 0;font-size:12.8px;line-height:1.6;color:#2b2721}
+.caption .u{display:block;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.02em;margin-bottom:4px;color:var(--ink)}
+.caption .tagline{display:block;margin-top:7px;color:var(--caramel);font-size:11.5px;letter-spacing:.02em}
+.meta{
+  display:flex;gap:8px;align-items:center;padding:10px 14px 0;
+  font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a89e90;
+}
+.meta i{width:3px;height:3px;border-radius:50%;background:#cfc5b6;display:block}
+
+/* ============ page heads / grids ============ */
+.page-head{padding:18px 16px 12px}
+.page-head h1{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:.06em;margin:0}
+.page-head p{margin:4px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:7px 13px;border-radius:20px;border:1px solid var(--line);color:#6f665a;white-space:nowrap;
+}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.cell{position:relative;display:block;background:var(--sand);overflow:hidden}
+.cell img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .5s ease}
+.cell:active img{transform:scale(1.02)}
+.cell .tag{
+  position:absolute;left:0;bottom:0;right:0;padding:20px 58px 7px 8px;
+  background:linear-gradient(to top,rgba(23,21,15,.55),transparent);
+  color:#fff;font-size:10px;letter-spacing:.06em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.cell .idtag{right:6px;bottom:6px;font-size:8px;padding:3px 5px;background:rgba(23,21,15,.35)}
+.cell .new{
+  position:absolute;top:6px;left:6px;background:rgba(253,251,248,.9);color:#2b2721;
+  font-size:8px;letter-spacing:.14em;text-transform:uppercase;padding:3px 5px;border-radius:2px;
+}
+.cell .vid{
+  position:absolute;top:6px;right:6px;
+  display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:rgba(23,21,15,.55);color:#fff;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+.cell video{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--sand)}
+
+/* ============ studio page ============ */
+.studio-figure{margin:0}
+.studio-figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.studio-body{padding:22px 22px 8px}
+.studio-body .eyebrow{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--caramel);margin:0 0 10px}
+.studio-body h2{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.3;margin:0 0 14px;letter-spacing:.02em}
+.studio-body p{font-size:12.5px;line-height:1.8;color:#4a443c;margin:0 0 14px}
+.studio-facts{margin:18px 0 0;border-top:1px solid var(--line)}
+.studio-facts div{
+  display:flex;justify-content:space-between;gap:16px;
+  padding:11px 0;border-bottom:1px solid var(--line);
+  font-size:11.5px;color:#5b5449;
+}
+.studio-facts b{font-weight:500;color:#2b2721;letter-spacing:.04em}
+.studio-sign{
+  font-family:var(--serif);font-size:15px;font-style:italic;
+  color:var(--caramel);margin:22px 0 6px;
+}
+.studio-foot{
+  text-align:center;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:#b4aa9b;padding:26px 0 30px;
+}
+
+/* ============ tab bar ============ */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:50;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(253,251,248,.95);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.tab{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:9px 0 8px;color:#a89e90;
+  font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+}
+.tab.on{color:var(--ink)}
+.tab svg{display:block}
+
+/* ============ lightbox（iOS 相册式） ============ */
+.viewer{position:fixed;inset:0;z-index:90;display:none;background:#000;overscroll-behavior:contain}
+.viewer.open{display:block}
+.viewer-stage{
+  position:absolute;inset:0;display:block;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.viewer-stage::-webkit-scrollbar{display:none}
+.slide{
+  position:relative;width:100%;display:block;
+  overflow:hidden;background:#0a0a0a;
+}
+.slide img{
+  width:100%;height:auto;display:block;max-width:100%;
+  -webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;
+}
+.slide video{width:100%;height:auto;display:block;background:#000}
+.slide .idtag{
+  position:absolute;right:14px;bottom:14px;
+  font-size:9.5px;letter-spacing:.1em;line-height:1;padding:4px 8px;border-radius:20px;
+  color:#fff;background:rgba(0,0,0,.42);pointer-events:none;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+
+.viewer-ui{position:absolute;inset:0;pointer-events:none;transition:opacity .2s ease}
+.viewer-ui.hide{opacity:0}
+.viewer-bar{
+  position:absolute;top:0;left:0;right:0;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 16px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent);
+  pointer-events:auto;
+}
+.viewer-bar .vbrand{
+  font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:#fff;
+  text-transform:uppercase;
+}
+.viewer-bar .vcount{font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.72);margin-left:auto;margin-right:12px}
+.viewer-close{
+  width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);color:#fff;flex:0 0 auto;
+}
+.viewer-cap{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:34px 18px calc(22px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.35) 55%,transparent);
+  pointer-events:auto;
+}
+.viewer-cap h3{
+  font-family:var(--serif);font-size:19px;font-weight:500;color:#f7f3ec;
+  margin:0 0 7px;letter-spacing:.02em;line-height:1.35;
+}
+.viewer-cap p{
+  font-size:12px;line-height:1.65;color:#bdb4a6;margin:0 0 10px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.viewer-cap .vmeta{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8d8478}
+
+/* 竖排详情的头部信息（放在最底部：名字 / 描述 / 材质） */
+.vhead{
+  padding:26px 18px calc(40px + env(safe-area-inset-bottom));
+  background:#000;
+}
+.vhead h3{
+  font-family:var(--serif);font-size:20px;font-weight:500;color:#f7f3ec;
+  margin:0 0 8px;letter-spacing:.02em;line-height:1.35;
+}
+.vhead p{font-size:12.5px;line-height:1.7;color:#b3aa9c;margin:0 0 12px}
+.vhead .vmeta{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8d8478}
+
+/* 单张相册式看图（点开全屏里的一张图之后） */
+.pv{position:fixed;inset:0;z-index:120;display:none;background:#000;overscroll-behavior:contain}
+.pv.open{display:block}
+.pv-stage{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;touch-action:none;
+}
+.pv-stage img{
+  max-width:100%;max-height:100%;width:auto;height:auto;display:block;
+  transform-origin:0 0;will-change:transform;
+  -webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;
+}
+.pv-stage img.zoom-anim{transition:transform .24s ease}
+.pv-bar{
+  position:absolute;top:0;left:0;right:0;display:flex;justify-content:flex-end;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 16px;
+  background:linear-gradient(to bottom,rgba(0,0,0,.5),transparent);
+  transition:opacity .2s ease;
+}
+.pv-bar.hide{opacity:0;pointer-events:none}
+
+@media (min-width:481px){
+  body{padding:16px 0 0}
+  .app{min-height:calc(100vh - 16px);border-radius:12px 12px 0 0;overflow:hidden}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">Caramel<small>Lounge</small></div>
+  </header>
+
+  <div class="announce">New looks — no retouching</div>
+
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div class="viewer" id="viewer" aria-hidden="true">
+  <div class="viewer-stage" id="viewerBody"></div>
+  <div class="viewer-ui" id="viewerUI">
+    <div class="viewer-bar">
+      <span class="vbrand">Caramel Lounge</span>
+      <span class="vcount" id="viewerCount"></span>
+      <button class="viewer-close" data-act="close-viewer" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="viewer-cap" id="viewerCap" style="display:none"></div>
+  </div>
+</div>
+
+<div class="pv" id="pv" aria-hidden="true">
+  <div class="pv-stage" id="pvStage"></div>
+  <div class="pv-bar" id="pvBar">
+    <button class="viewer-close" data-act="close-pv" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<script src="looks.js"></script>
+<script>
+/* ================= 数据：全部来自 looks.js，改款式只改那一个文件 ================= */
+/* 图片可以直接写 Cloudflare 的公开 URL，例如
+   https://pub-xxxxxxxx.r2.dev/looks/ivory-column.jpg      （R2 公开桶 / 自定义域名）
+   https://imagedelivery.net/<hash>/<image-id>/public      （Cloudflare Images 变体）
+   视频同理，mp4 / webm / m3u8 均可，例如
+   https://pub-xxxxxxxx.r2.dev/looks/ivory-walk.mp4
+   本地文件写 assets/look-01.jpg，两种可混用 */
+
+const isVideo = u => /\.(mp4|webm|ogv|mov|m4v|m3u8)(\?|#|$)/i.test(String(u || ''));
+
+const LOOKS = (Array.isArray(window.LOOKS) ? window.LOOKS : []).map((l, i) => {
+  const imgs = (Array.isArray(l.imgs) ? l.imgs : [l.img]).filter(Boolean);
+  const videos = (Array.isArray(l.videos) ? l.videos : [l.video]).filter(Boolean);
+  /* 信息流里图片在前、第一张图就是封面；点开全屏后视频排在最上面 */
+  const media = imgs.map((src, k) => ({type:'image', src, key:'i' + k}))
+    .concat(videos.map((src, k) => ({type:'video', src, key:'v' + k})));
+  const vmedia = videos.map((src, k) => ({type:'video', src, key:'v' + k}))
+    .concat(imgs.map((src, k) => ({type:'image', src, key:'i' + k})));
+  return {
+    id: l.id || ('look-' + (i + 1)),
+    name: l.name || 'Untitled',
+    cat: l.cat || 'dresses',
+    material: l.material || '',
+    isNew: !!l.isNew,
+    imgs, videos, media, vmedia,
+    cover: l.poster || imgs[0] || '',
+    caption: l.caption || '',
+    desc: l.desc || ''
+  };
+}).filter(l => l.media.length);
+
+const CAT_LABELS = {dresses:'Dresses', outerwear:'Outerwear', knitwear:'Knitwear', occasion:'Occasion', suiting:'Suiting', accessories:'Accessories'};
+const catLabel = k => CAT_LABELS[k] || k;
+
+const CAT_KEYS = [...new Set(LOOKS.map(l => l.cat))];
+const FILTERS = [{key:'all', label:'All'}, {key:'new', label:'New In'}]
+  .concat(CAT_KEYS.map(k => ({key:k, label:catLabel(k)})));
+const NEW_LOOK = LOOKS.find(l => l.isNew);
+const storyImg = l => l ? (l.cover || (l.media[0] && l.media[0].type === 'image' ? l.media[0].src : '')) : '';
+const STORIES = []
+  .concat(NEW_LOOK ? [{key:'new', label:'New In', img:storyImg(NEW_LOOK)}] : [])
+  .concat(CAT_KEYS.map(k => {
+    const first = LOOKS.find(l => l.cat === k);
+    return {key:k, label:catLabel(k), img:storyImg(first)};
+  }))
+  .filter(s => s.img);
+/* ================= 状态 ================= */
+const state = { tab:'feed', filter:'all' };
+const viewer = { id:null };
+
+const $ = (s, r) => (r || document).querySelector(s);
+const view = $('#view');
+const byId = id => LOOKS.find(p => p.id === id);
+const productList = f => f === 'all' ? LOOKS : f === 'new' ? LOOKS.filter(p => p.isNew) : LOOKS.filter(p => p.cat === f);
+
+const ICON = {
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 10.5 12 3.8l8 6.7V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>`,
+  grid:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>`,
+  studio:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5z"/><path d="M4 8l8 4.5L20 8"/><path d="M12 12.5V20.5"/></svg>`,
+  close:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>`
+};
+
+/* ================= 信息流 ================= */
+const PLAY_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12 8 5.2z"/></svg>`;
+const SOUND_OFF = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9.5h3L12 5.5v13L7 14.5H4z"/><path d="M16 9.5 21 15M21 9.5 16 15" stroke-linecap="round"/></svg>`;
+const SOUND_ON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9.5h3L12 5.5v13L7 14.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke-linecap="round"/></svg>`;
+
+function mediaItemHTML(p, m, i){
+  const idTag = `<span class="idtag">${p.id}</span>`;
+  if(m.type === 'video'){
+    return `<div class="media-item" data-act="view" data-id="${p.id}" data-key="${m.key}">
+      <video data-vid="${p.id}-${m.key}" src="${m.src}"${p.cover ? ` poster="${p.cover}"` : ''}
+        muted loop playsinline webkit-playsinline preload="none"
+        disablepictureinpicture></video>
+      <button class="sound-btn" data-act="sound" data-id="${p.id}" aria-label="Sound">${SOUND_OFF}</button>
+      ${idTag}
+    </div>`;
+  }
+  return `<div class="media-item" data-act="view" data-id="${p.id}" data-key="${m.key}">
+    <img src="${m.src}" alt="${p.name} — ${i + 1}" loading="${i === 0 ? 'eager' : 'lazy'}">
+    ${idTag}
+  </div>`;
+}
+
+function postHTML(p){
+  const multi = p.media.length > 1 ? `<div class="counter" data-count="${p.id}"><b>1</b>/${p.media.length}</div>` : '';
+  return `
+  <article class="post">
+    <div class="post-head">
+      <div class="avatar">C</div>
+      <div class="who">
+        <div class="u">caramel.lounge</div>
+        <div class="loc">The Collection</div>
+      </div>
+    </div>
+    <div class="post-media">
+      <div class="media-track" data-track="${p.id}">
+        ${p.media.map((m, i) => mediaItemHTML(p, m, i)).join('')}
+      </div>
+      ${multi}
+    </div>
+    <div class="caption">
+      <span class="u">${p.name}</span>${p.caption}
+      <span class="tagline">#caramellounge #${p.cat}</span>
+    </div>
+    <div class="meta">${p.material}<i></i>${catLabel(p.cat)}</div>
+  </article>`;
+}
+
+function feedHTML(){
+  const list = productList(state.filter);
+  const bar = state.filter === 'all' ? '' : `
+    <div class="filterbar">
+      <span><b>${list.length}</b> looks · ${FILTERS.find(f => f.key === state.filter).label}</span>
+      <button data-act="clear-filter">Clear</button>
+    </div>`;
+  return `
+  <div class="stories">
+    ${STORIES.map(s => `
+      <button class="story ${state.filter === s.key ? 'on' : ''}" data-act="filter" data-key="${s.key}">
+        <span class="ring ${state.filter === s.key ? 'on' : ''}">
+          <span class="inner"><img src="${s.img}" alt="${s.label}"></span>
+        </span>
+        <span>${s.label}</span>
+      </button>`).join('')}
+  </div>
+  ${bar}
+  ${list.map(postHTML).join('')}
+  <div class="studio-foot">End of the collection</div>`;
+}
+
+/* ================= 作品集 ================= */
+function gridHTML(list){
+  return `<div class="grid">
+    ${list.map(p => {
+      const hasVid = p.videos.length > 0;
+      const cover = p.cover || (p.imgs[0] || '');
+      const firstVid = p.videos[0];
+      return `
+      <button class="cell" data-act="view" data-id="${p.id}" data-key="${p.media[0].key}">
+        ${cover
+          ? `<img src="${cover}" alt="${p.name}" loading="lazy">`
+          : (firstVid ? `<video src="${firstVid}#t=0.2" muted playsinline preload="metadata"></video>` : '')}
+        ${p.isNew ? '<span class="new">New</span>' : ''}
+        ${hasVid ? `<span class="vid">${PLAY_ICON}</span>` : ''}
+        <span class="tag">${p.name}</span>
+        <span class="idtag">${p.id}</span>
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+
+function collectionHTML(){
+  const list = productList(state.filter);
+  return `
+  <div class="page-head">
+    <h1>The Collection</h1>
+    <p>${LOOKS.length} looks · unretouched</p>
+  </div>
+  <div class="chips">
+    ${FILTERS.map(f => `<button class="chip ${state.filter === f.key ? 'on' : ''}" data-act="filter" data-key="${f.key}">${f.label}</button>`).join('')}
+  </div>
+  ${gridHTML(list)}
+  <div class="studio-foot">Shot on location, unretouched</div>`;
+}
+
+/* ================= Studio ================= */
+function studioHTML(){
+  const hero = LOOKS[1] ? (LOOKS[1].cover || '') : (LOOKS[0] ? LOOKS[0].cover || '' : '');
+  return `
+  <figure class="studio-figure"><img src="${hero}" alt="Caramel Lounge atelier"></figure>
+  <div class="studio-body">
+    <p class="eyebrow">The Studio</p>
+    <h2>Quiet clothes, made slowly.</h2>
+    <p>Caramel Lounge began in a small atelier with one idea: a wardrobe that can move from a courtyard lunch to a wedding at dusk without changing its tone.</p>
+    <p>We work in small runs with a hand-picked group of makers — satin cut on the bias, tulle beaded by hand, linen washed until it feels like nothing. Nothing is mass produced, and nothing is designed to be replaced.</p>
+    <p>Each look is photographed on location, unretouched, in the light it was made for.</p>
+
+    <div class="studio-facts">
+      <div><b>Made</b><span>Small-batch, atelier production</span></div>
+      <div><b>Enquiries</b><span>hello@caramellounge.com</span></div>
+    </div>
+
+    <p class="studio-sign">— the Caramel Lounge studio</p>
+  </div>
+  <div class="studio-foot">© Caramel Lounge</div>`;
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  if(!LOOKS.length){
+    view.innerHTML = `<div class="studio-body" style="padding-top:48px">
+      <p class="eyebrow">No looks yet</p>
+      <h2>The collection is empty.</h2>
+      <p>在 <b>looks.js</b> 里添加款式（或打开 <b>管理台.html</b> 编辑后导出覆盖），刷新本页即可看到内容。</p>
+    </div>`;
+    renderTabbar();
+    return;
+  }
+  view.innerHTML = state.tab === 'feed' ? feedHTML()
+    : state.tab === 'collection' ? collectionHTML()
+    : studioHTML();
+  renderTabbar();
+  observeVideos();
+}
+
+/* ================= 视频：进入视野自动播放，离开暂停 ================= */
+let vObs = null;
+function observeVideos(){
+  const vids = view.querySelectorAll('.media-track video');
+  if(!vids.length) return;
+  if(!('IntersectionObserver' in window)){
+    vids.forEach(v => playMuted(v));
+    return;
+  }
+  if(!vObs){
+    vObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        const v = en.target;
+        if(en.isIntersecting && en.intersectionRatio >= 0.6){
+          if(v.dataset.sound === '1'){ v.muted = false; const pr = v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
+          else playMuted(v);
+        } else {
+          v.pause();
+        }
+      });
+    }, {threshold:[0, 0.6, 1]});
+  } else {
+    vObs.disconnect();
+  }
+  vids.forEach(v => vObs.observe(v));
+}
+
+function toggleSound(btn, id){
+  const item = btn.closest('.media-item');
+  const v = item && item.querySelector('video');
+  if(!v) return;
+  const on = v.muted;
+  v.muted = !on;
+  v.dataset.sound = on ? '1' : '0';
+  btn.innerHTML = on ? SOUND_ON : SOUND_OFF;
+  if(!v.muted){ const pr = v.play(); if(pr && pr.catch) pr.catch(()=>{}); }
+}
+
+function renderTabbar(){
+  const tabs = [
+    {key:'feed', label:'Feed', icon:ICON.home},
+    {key:'collection', label:'Collection', icon:ICON.grid},
+    {key:'studio', label:'Studio', icon:ICON.studio}
+  ];
+  $('#tabbar').innerHTML = tabs.map(t => `
+    <button class="tab ${state.tab === t.key ? 'on' : ''}" data-act="tab" data-tab="${t.key}">
+      ${t.icon}<span>${t.label}</span>
+    </button>`).join('');
+}
+
+function setTab(tab){
+  state.tab = tab;
+  render();
+  window.scrollTo({top:0});
+}
+
+/* ================= 全屏看图：像手机相册那样弹出，左右滑动换图，双指缩放 ================= */
+let vIndex = 0;
+
+function openViewer(id, key){
+  const p = byId(id);
+  if(!p) return;
+  viewer.id = id;
+  const stage = $('#viewerBody');
+  const head = `
+    <div class="vhead">
+      <h3>${p.name}</h3>
+      ${p.desc ? `<p>${p.desc}</p>` : ''}
+      <div class="vmeta">${p.material ? p.material + ' · ' : ''}${catLabel(p.cat)}</div>
+    </div>`;
+  const body = p.vmedia.map(m => `
+    <div class="slide" data-key="${m.key}">
+      ${m.type === 'video'
+        ? `<video src="${m.src}" controls playsinline webkit-playsinline preload="metadata"${p.cover ? ` poster="${p.cover}"` : ''}></video>`
+        : `<img src="${m.src}" alt="${p.name}" draggable="false" data-act="zoom-photo" data-src="${m.src}">`}
+      <span class="idtag">${p.id}</span>
+    </div>`).join('');
+  stage.innerHTML = body + head;
+  stage.scrollTop = 0;
+  $('#viewer').classList.add('open');
+  $('#viewer').setAttribute('aria-hidden','false');
+  $('#viewerUI').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => { stage.scrollTop = 0; observeViewerVideos(); });
+}
+
+function updateViewerCount(){
+  const el = $('#viewerCount');
+  if(el) el.textContent = '';
+}
+
+/* ============ 单张相册式：只显示这一张，双指捏合缩放 ============ */
+function openPhoto(src){
+  if(!src) return;
+  const st = $('#pvStage');
+  st.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+  const img = st.querySelector('img');
+  pvZoom.img = img; pvZoom.s = 1; pvZoom.x = 0; pvZoom.y = 0;
+  $('#pv').classList.add('open');
+  $('#pv').setAttribute('aria-hidden','false');
+  $('#pvBar').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePhoto(){
+  const st = $('#pvStage');
+  const img = st.querySelector('img');
+  if(img) img.style.transform = '';
+  pvZoom.img = null; pvZoom.s = 1; pvZoom.x = 0; pvZoom.y = 0;
+  const el = $('#pv');
+  el.style.transition = 'none';
+  el.style.transform = '';
+  el.style.opacity = '';
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+  if(!$('#viewer').classList.contains('open')) document.body.style.overflow = '';
+}
+
+/* ================= 全屏里的视频：进入视野自动播放 ================= */
+let vObsViewer = null;
+function playMuted(v){
+  v.muted = true;
+  v.setAttribute('playsinline','');
+  const pr = v.play();
+  if(pr && pr.catch){
+    pr.catch(() => { /* 还没加载好就等 canplay 再试一次 */
+      const retry = () => { v.muted = true; const p2 = v.play(); if(p2 && p2.catch) p2.catch(()=>{}); };
+      v.addEventListener('loadeddata', retry, {once:true});
+      v.addEventListener('canplay', retry, {once:true});
+    });
+  }
+}
+function observeViewerVideos(){
+  const vids = $('#viewerBody').querySelectorAll('video');
+  if(!vids.length) return;
+  if(!('IntersectionObserver' in window)){ vids.forEach(playMuted); return; }
+  if(!vObsViewer){
+    vObsViewer = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        const v = en.target;
+        if(en.isIntersecting && en.intersectionRatio >= 0.5) playMuted(v);
+        else v.pause();
+      });
+    }, {threshold:[0, 0.5, 1]});
+  } else {
+    vObsViewer.disconnect();
+  }
+  vids.forEach(v => vObsViewer.observe(v));
+}
+
+/* ============ 单张相册式：双指捏合 / 双击 / 单指拖动 ============ */
+const pvZoom = {img:null, s:1, x:0, y:0, baseX:0, baseY:0, startX:0, startY:0,
+  pinchDist:0, pinchScale:1, moved:false, lastTap:0, lastX:0, lastY:0};
+const pvStage = $('#pvStage');
+
+function pvApply(anim){
+  const img = pvZoom.img; if(!img) return;
+  if(anim) img.classList.add('zoom-anim');
+  img.style.transform = `translate3d(${pvZoom.x}px,${pvZoom.y}px,0) scale(${pvZoom.s})`;
+  if(anim) setTimeout(() => img.classList.remove('zoom-anim'), 260);
+}
+
+/* 放大后拖动不露白 */
+function pvClamp(){
+  const img = pvZoom.img; if(!img) return;
+  const W = pvStage.clientWidth, H = pvStage.clientHeight;
+  const w = img.offsetWidth, h = img.offsetHeight;
+  const left = img.offsetLeft, top = img.offsetTop;
+  if(w * pvZoom.s <= W) pvZoom.x = 0;
+  else pvZoom.x = Math.min(-left, Math.max(W - left - w * pvZoom.s, pvZoom.x));
+  if(h * pvZoom.s <= H) pvZoom.y = 0;
+  else pvZoom.y = Math.min(-top, Math.max(H - top - h * pvZoom.s, pvZoom.y));
+}
+
+/* 以某屏幕点为锚点缩放到 s2 */
+function pvZoomTo(s2, clientX, clientY, anim){
+  const img = pvZoom.img; if(!img) return;
+  const sr = pvStage.getBoundingClientRect();
+  const px = clientX - sr.left, py = clientY - sr.top;
+  const cx = (px - img.offsetLeft - pvZoom.x) / pvZoom.s;
+  const cy = (py - img.offsetTop - pvZoom.y) / pvZoom.s;
+  pvZoom.s = Math.min(4, Math.max(1, s2));
+  pvZoom.x = px - img.offsetLeft - cx * pvZoom.s;
+  pvZoom.y = py - img.offsetTop - cy * pvZoom.s;
+  pvClamp();
+  pvApply(anim);
+}
+
+function pvReset(anim){
+  if(!pvZoom.img) return;
+  pvZoom.s = 1; pvZoom.x = 0; pvZoom.y = 0;
+  pvApply(anim);
+}
+
+const tDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const tMid = t => ({x:(t[0].clientX + t[1].clientX) / 2, y:(t[0].clientY + t[1].clientY) / 2});
+
+pvStage.addEventListener('touchstart', e => {
+  const img = pvZoom.img; if(!img) return;
+  if(e.touches.length === 2){
+    pvZoom.pinchDist = tDist(e.touches);
+    pvZoom.pinchScale = pvZoom.s;
+    pvZoom.moved = true;
+    if(e.cancelable) e.preventDefault();
+  } else if(e.touches.length === 1){
+    const t = e.touches[0];
+    pvZoom.startX = t.clientX; pvZoom.startY = t.clientY;
+    pvZoom.baseX = pvZoom.x; pvZoom.baseY = pvZoom.y;
+    pvZoom.moved = false;
+  }
+}, {passive:false});
+
+pvStage.addEventListener('touchmove', e => {
+  if(!pvZoom.img) return;
+  if(e.touches.length === 2){
+    const d = tDist(e.touches), m = tMid(e.touches);
+    const s2 = Math.min(4, Math.max(1, pvZoom.pinchScale * (d / (pvZoom.pinchDist || d))));
+    pvZoomTo(s2, m.x, m.y);
+    if(e.cancelable) e.preventDefault();
+    return;
+  }
+  if(e.touches.length === 1 && pvZoom.s > 1.02){
+    const t = e.touches[0];
+    const dx = t.clientX - pvZoom.startX, dy = t.clientY - pvZoom.startY;
+    if(Math.abs(dx) + Math.abs(dy) > 6) pvZoom.moved = true;
+    pvZoom.x = pvZoom.baseX + dx;
+    pvZoom.y = pvZoom.baseY + dy;
+    pvClamp();
+    pvApply();
+    if(e.cancelable) e.preventDefault();
+  }
+}, {passive:false});
+
+pvStage.addEventListener('touchend', e => {
+  if(!pvZoom.img || e.touches.length >= 1) return;
+  if(pvZoom.s <= 1.02){ pvZoom.x = 0; pvZoom.y = 0; pvApply(); }
+  const wasMoved = pvZoom.moved;
+  pvZoom.moved = false;
+  if(wasMoved) return;
+  if(pvBack && pvBack.active) return;
+  /* 单击：收起 / 显示关闭按钮 */
+  $('#pvBar').classList.toggle('hide');
+}, {passive:true});
+
+let pvMouse = null;
+pvStage.addEventListener('mousedown', e => {
+  if(!pvZoom.img || pvZoom.s <= 1.02) return;
+  pvMouse = {x:e.clientX, y:e.clientY, bx:pvZoom.x, by:pvZoom.y};
+  e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  if(!pvMouse) return;
+  pvZoom.x = pvMouse.bx + (e.clientX - pvMouse.x);
+  pvZoom.y = pvMouse.by + (e.clientY - pvMouse.y);
+  pvClamp(); pvApply();
+});
+window.addEventListener('mouseup', () => { pvMouse = null; });
+
+/* 单张图右滑返回（未放大时） */
+const pvEl = $('#pv');
+let pvBack = null;
+pvEl.addEventListener('touchstart', e => {
+  if(e.touches.length !== 1 || pvZoom.s > 1.02){ pvBack = null; return; }
+  const t = e.touches[0];
+  pvBack = {x:t.clientX, y:t.clientY, dx:0, active:false};
+}, {passive:true});
+pvEl.addEventListener('touchmove', e => {
+  if(!pvBack || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const dx = t.clientX - pvBack.x, dy = t.clientY - pvBack.y;
+  if(!pvBack.active){
+    if(dx > 14 && Math.abs(dy) < Math.abs(dx)) pvBack.active = true;
+    else if(Math.abs(dy) > 12 || dx < -14){ pvBack = null; return; }
+    else return;
+  }
+  pvBack.dx = Math.max(0, dx);
+  const W = pvEl.clientWidth || 400;
+  pvEl.style.transition = 'none';
+  pvEl.style.transform = `translate3d(${pvBack.dx}px,0,0)`;
+  pvEl.style.opacity = String(Math.max(0.35, 1 - pvBack.dx / W));
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+pvEl.addEventListener('touchend', () => {
+  if(!pvBack) return;
+  const {dx, active} = pvBack;
+  pvBack = null;
+  if(!active) return;
+  if(dx > 90){
+    pvEl.style.transition = 'transform .18s ease, opacity .18s ease';
+    pvEl.style.transform = 'translate3d(100%,0,0)';
+    pvEl.style.opacity = '0';
+    setTimeout(() => {
+      pvEl.style.transition = 'none';
+      pvEl.style.transform = '';
+      pvEl.style.opacity = '';
+      closePhoto();
+    }, 170);
+  } else {
+    pvEl.style.transition = 'transform .22s ease, opacity .22s ease';
+    pvEl.style.transform = '';
+    pvEl.style.opacity = '';
+  }
+}, {passive:true});
+
+/* ============ 款式全屏：竖排全部内容，视频自动播 ============ */
+const viewerBody = $('#viewerBody');
+
+/* 详情页右滑返回 */
+const viewerEl = $('#viewer');
+let vSwipe = null;
+function vSwipeReset(anim){
+  viewerEl.style.transition = anim ? 'transform .22s ease, opacity .22s ease' : 'none';
+  viewerEl.style.transform = '';
+  viewerEl.style.opacity = '';
+}
+viewerEl.addEventListener('touchstart', e => {
+  if(e.touches.length !== 1){ vSwipe = null; return; }
+  const t = e.touches[0];
+  vSwipe = {x:t.clientX, y:t.clientY, dx:0, active:false};
+}, {passive:true});
+viewerEl.addEventListener('touchmove', e => {
+  if(!vSwipe || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  const dx = t.clientX - vSwipe.x, dy = t.clientY - vSwipe.y;
+  if(!vSwipe.active){
+    if(dx > 14 && Math.abs(dy) < Math.abs(dx)) vSwipe.active = true;
+    else if(Math.abs(dy) > 12 || dx < -14){ vSwipe = null; return; }
+    else return;
+  }
+  vSwipe.dx = Math.max(0, dx);
+  const W = viewerEl.clientWidth || 400;
+  viewerEl.style.transition = 'none';
+  viewerEl.style.transform = `translate3d(${vSwipe.dx}px,0,0)`;
+  viewerEl.style.opacity = String(Math.max(0.35, 1 - vSwipe.dx / W));
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+viewerEl.addEventListener('touchend', () => {
+  if(!vSwipe) return;
+  const {dx, active} = vSwipe;
+  vSwipe = null;
+  if(!active) return;
+  if(dx > 90){
+    viewerEl.style.transition = 'transform .18s ease, opacity .18s ease';
+    viewerEl.style.transform = 'translate3d(100%,0,0)';
+    viewerEl.style.opacity = '0';
+    setTimeout(() => { vSwipeReset(false); closeViewer(); }, 170);
+  } else {
+    vSwipeReset(true);
+  }
+}, {passive:true});
+
+function closeViewer(){
+  if($('#pv').classList.contains('open')) closePhoto();
+  $('#viewer').classList.remove('open');
+  $('#viewer').setAttribute('aria-hidden','true');
+  $('#viewer').style.transition = 'none';
+  $('#viewer').style.transform = '';
+  $('#viewer').style.opacity = '';
+  document.body.style.overflow = '';
+  viewer.id = null;
+  $('#viewerBody').querySelectorAll('video').forEach(v => { v.pause(); });
+  if(vObsViewer) vObsViewer.disconnect();
+  $('#viewerBody').innerHTML = '';
+  observeVideos();
+}
+
+/* 全站禁止双指缩放页面；只有单张看图（#pv）里允许捏合 */
+document.addEventListener('gesturestart', e => e.preventDefault(), {passive:false});
+document.addEventListener('gesturechange', e => e.preventDefault(), {passive:false});
+document.addEventListener('gestureend', e => e.preventDefault(), {passive:false});
+document.addEventListener('touchmove', e => {
+  if(e.touches.length > 1){
+    const t = e.target;
+    if(!(t && t.closest && t.closest('#pv'))) e.preventDefault();
+  }
+}, {passive:false});
+
+/* ================= 事件 ================= */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if(!t) return;
+  const act = t.dataset.act;
+
+  if(act === 'tab'){ setTab(t.dataset.tab); return; }
+  if(act === 'sound'){ e.stopPropagation(); toggleSound(t, t.dataset.id); return; }
+  if(act === 'view'){ openViewer(t.dataset.id, t.dataset.key); return; }
+  if(act === 'zoom-photo'){ openPhoto(t.dataset.src || t.getAttribute('src')); return; }
+  if(act === 'close-pv'){ closePhoto(); return; }
+  if(act === 'close-viewer'){ closeViewer(); return; }
+  if(act === 'filter'){
+    state.filter = t.dataset.key;
+    if(state.tab === 'studio') state.tab = 'feed';
+    render();
+    window.scrollTo({top:0});
+    return;
+  }
+  if(act === 'clear-filter'){ state.filter = 'all'; render(); return; }
+});
+
+/* 多图轮播计数 */
+view.addEventListener('scroll', e => {
+  const track = e.target.closest && e.target.closest('.media-track');
+  if(!track) return;
+  const idx = Math.round(track.scrollLeft / track.clientWidth) + 1;
+  const el = $(`[data-count="${track.dataset.track}"]`);
+  if(el) el.textContent = `${idx}/${track.children.length}`;
+}, true);
+
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  if($('#pv').classList.contains('open')) closePhoto();
+  else closeViewer();
+});
+
+render();
+</script>
+</body>
+</html>
+
